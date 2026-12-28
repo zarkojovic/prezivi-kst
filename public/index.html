@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Preživi KST</title>
+<script>window.KST_MP3={"bus27": "pesme/bus27.mp3?v=9c74e8dc", "disko": "pesme/disko.mp3?v=89d56488", "tramvaj": "pesme/tramvaj.mp3?v=b170f6ec", "truba": "pesme/truba.mp3?v=aef212b5", "triposto": "pesme/triposto.mp3?v=966f8505", "gaseri": "pesme/gaseri.mp3?v=8e426b0a"}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -140,6 +141,7 @@
   @media (max-height: 560px) { body.touch .screen { zoom: .62; } body.touch #hud, body.touch #skor, body.touch #place, body.touch #pops { zoom: .68; } body.touch #talk, body.touch #bar, body.touch #confirm, body.touch #board { zoom: .8; } body.touch #battle, body.touch #duel, body.touch #fBot, body.touch #fTop { zoom: .72; } body.touch #need { font-size: 16px; top: 15%; } body.touch #msg { font-size: 15px; bottom: 6%; left: 27%; right: 27%; } body.touch #msg.up { left: 24%; right: 40%; } body.touch #prompt { font-size: 16px; } body.touch #fCue { zoom: .75; } body.touch .bub { font-size: 12px; } }
   #barClose { cursor: pointer; } body.touch #barClose { display: inline-block; margin-top: 6px; padding: 9px 26px; border: 2px solid #ffd21a; color: #ffd21a; font-size: 15px; } body.touch #msg.up { left: 25%; right: 50%; }
   body.touch .screen .keys, body.touch #nights > .small, body.touch .muzInfo { display: none; } @media (max-height: 560px) { body.touch #nights { zoom: .6; } }
+  @media (max-height: 560px) { body.touch #talk { max-height: 118vh; overflow-y: auto; } body.touch #talk .row { padding-top: 4px; padding-bottom: 4px; } }
 </style>
 </head>
 <body>
@@ -2097,11 +2099,20 @@ function layoutHands(W, H, bobX, bobY, reach, tint) {
 
 /* ===================== AUDIO: ORIGINAL BEAT GENERATED IN CODE ===================== */
 const AUDIO = { ctx: null, bpm: 124, step: 0, nextTime: 0, filter: null, zoneGain: null, master: null, noise: null, startTime: 0 };
+function wakeAudio() { const c = AUDIO.ctx; if (c && c.state !== 'running' && c.state !== 'closed' && !document.hidden) { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } if (AUDIO.tiho && AUDIO.tiho.paused && !document.hidden) AUDIO.tiho.play().catch(() => {}); }
+function phoneAudio() {   // iPhone: da prekidač za tiho ne ugasi igru
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { /* stariji */ }
+  if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return; const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+  const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.setAttribute('playsinline', ''); AUDIO.tiho = a; a.play().catch(() => {});
+}
+for (const n of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(n, wakeAudio, true);
+document.addEventListener('visibilitychange', () => { const c = AUDIO.ctx; if (!c || !TOUCH.on) return; if (document.hidden) { if (AUDIO.tiho) AUDIO.tiho.pause(); c.suspend().catch(() => {}); } else wakeAudio(); });
 function initAudio() {
-  if (AUDIO.ctx) { if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume(); return; }
+  if (AUDIO.ctx) { wakeAudio(); return; } if (TOUCH.on) phoneAudio();
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const ctx = new AC(); AUDIO.ctx = ctx;
-  AUDIO.master = ctx.createGain(); AUDIO.master.gain.value = 0.7; AUDIO.master.connect(ctx.destination);
+  AUDIO.master = ctx.createGain(); AUDIO.master.gain.value = TOUCH.on ? 0.95 : 0.7; AUDIO.master.connect(ctx.destination);
   AUDIO.filter = ctx.createBiquadFilter(); AUDIO.filter.type = 'lowpass'; AUDIO.filter.frequency.value = 300; AUDIO.filter.Q.value = 0.8;
   AUDIO.zoneGain = ctx.createGain(); AUDIO.zoneGain.gain.value = 0.2;
   AUDIO.music = ctx.createGain(); AUDIO.music.gain.value = 0.8;
@@ -2112,7 +2123,7 @@ function initAudio() {
   AUDIO.noise = buf;
   AUDIO.nextTime = ctx.currentTime + 0.1; AUDIO.startTime = AUDIO.nextTime;
   setInterval(scheduleAudio, 25);
-  if (MUZ.songs.length && !MUZ.off) playSong(0);
+  if (MUZ.songs.length && !MUZ.off) playSong(firstSong());
 }
 function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
 function kick(t) {
@@ -2162,6 +2173,7 @@ function setAudioPlace(zoneMusic, doorDist) {
   if (zoneMusic === 'club') { freq = 16000; gain = 0.95; }
   else if (zoneMusic === 'hall') { const k = Math.max(0, 1 - doorDist / 25); freq = 260 + 900 * k * k; gain = 0.22 + 0.4 * k; }
   else { freq = 200; gain = 0.16; }
+  if (TOUCH.on && zoneMusic !== 'club') { const k = zoneMusic === 'hall' ? Math.max(0, 1 - doorDist / 25) : 0; freq = 900 + 2600 * k * k; gain = 0.42 + 0.4 * k; }   // zvučnik telefona ne pušta duboke tonove, pa zid prigušuje manje
   const t = AUDIO.ctx.currentTime;
   AUDIO.filter.frequency.setTargetAtTime(freq, t, 0.25); AUDIO.zoneGain.gain.setTargetAtTime(gain, t, 0.25);
 }
@@ -2895,7 +2907,7 @@ function key2B(e) {
   if (NIGHT.dancing) { const l = LANE_KEY[e.code]; if (l !== undefined) { if (!e.repeat) danceHit(l); return true; } if (e.code === 'KeyC' && !e.repeat) { ME.view = ME.view ? 0 : 1; return true; } }
   if (e.code === 'KeyF' && !NIGHT.modal) { if (!e.repeat) toggleDance(); return true; }
   if (e.code === 'Space') return true;
-  if (e.code === 'KeyN' && !e.repeat) { if (!nextSong()) toastSong('Prvo ubaci svoje pesme: ESC, pa „Ubaci svoje pesme”'); return true; }
+  if (e.code === 'KeyN' && !e.repeat) { if (!nextSong()) toastSong('Muzika je isključena (M)'); return true; }
   if (e.code === 'KeyB' && !e.repeat) { tapBeat(); return true; }
   if (e.code === 'KeyM' && !e.repeat) { toggleMusic(); return true; }
   if (e.code === 'KeyG' && !e.repeat && !NIGHT.modal) { shove(); return true; }
@@ -3086,7 +3098,17 @@ function key3(e) {
 }
 
 /* ===================== TVOJE PESME: fajlovi ostaju na tvom računaru, ne ulaze u igru ===================== */
-const MUZ = { songs: [], i: -1, src: null, gain: null, t0: 0, beats: null, k: 0, base: 0, mode: 'igra', busy: false, tok: 0, djCd: 0 };
+/* pesme igre: originalne, komponovane za „Preživi KST” (pesme.py) */
+const GSONGS = [['disko', 'Disko kugla', 118, 56, 'fank-disko'], ['bus27', 'Poslednja 27-ica', 104, 50, 'sintvejv za kući'], ['gaseri', 'Patike ili život', 150, 68, 'pank za šutku'], ['triposto', 'Telefon na 3%', 130, 64, 'evrodens iz \'96.'], ['truba', 'Truba u pet do četiri', 126, 60, 'čoček, zna se'], ['tramvaj', 'Poslednji tramvaj za podzemlje', 122, 56, 'mrak iz niše']]
+  .map(([id, name, bpm, bars, opis]) => ({ g: true, id, name, bpm, bars, opis, url: (window.KST_MP3 || {})[id] || 'pesme/' + id + '.mp3' }));
+function gInfo(s, buf) {   // tempo znamo; početak tražimo u zvuku jer svaki telefon drugačije seče MP3
+  const d = buf.getChannelData(0), n = Math.min(d.length, buf.sampleRate / 2); let i = 0; while (i < n && Math.abs(d[i]) < 0.02) i++; const t0 = i < n ? i / buf.sampleRate : 0.05, p = 60 / s.bpm, b = []; for (let k = 0; k < s.bars * 4 + 16; k++) b.push(t0 + k * p); return { beats: b, bpm: s.bpm, rms: 0.23 };
+}
+async function songBlob(s) { if (!s.blob) { const r = await fetch(s.url); if (!r.ok) throw new Error('nema pesme'); s.blob = await r.blob(); } return s.blob; }
+function ownN() { return MUZ.songs.filter(s => !s.g).length; }
+function playG(i, as) { const k = MUZ.songs.indexOf(GSONGS[((i % GSONGS.length) + GSONGS.length) % GSONGS.length]); if (k < 0) return; GSONGS.forEach(s => { s.as = ''; }); MUZ.songs[k].as = as || ''; playSong(k); }
+function firstSong() { return ownN() ? 0 : Math.floor(Math.random() * MUZ.songs.length); }
+const MUZ = { songs: [...GSONGS], i: -1, src: null, gain: null, t0: 0, beats: null, k: 0, base: 0, mode: 'igra', busy: false, tok: 0, djCd: 0 };
 try { MUZ.off = localStorage.getItem('kst_muzika') === 'off'; } catch (e) { MUZ.off = false; }
 /* ritam pesme: jačina udaraca -> tempo -> niz otkucaja (prati i kad bend malo ubrza ili uspori) */
 function findBeats(ch, sr) {
@@ -3136,40 +3158,42 @@ function builtIn() {   // nazad na ritam igre (ili tišina), bez preskakanja una
   const c = AUDIO.ctx; if (!c) return; const b = Math.ceil(nowBeat() / 8 + 0.1) * 8; stopSong(); MUZ.beats = null; AUDIO.bpm = 124; const six = 60 / 124 / 4, t = c.currentTime + 0.1; AUDIO.startTime = t - b * 60 / 124; AUDIO.step = b * 4; AUDIO.nextTime = AUDIO.startTime + AUDIO.step * six;
 }
 async function playSong(i, tries = 0) {
-  if (!AUDIO.ctx || !MUZ.songs.length || MUZ.off) return; const tok = ++MUZ.tok; i = (i + MUZ.songs.length) % MUZ.songs.length; MUZ.i = i; const s = MUZ.songs[i]; MUZ.busy = true; muzUi('Učitavam: ' + s.name);
-  let buf; try { buf = await AUDIO.ctx.decodeAudioData(await s.blob.arrayBuffer()); } catch (e) { buf = null; }
+  if (!AUDIO.ctx || !MUZ.songs.length || MUZ.off) return; const tok = ++MUZ.tok; i = (i + MUZ.songs.length) % MUZ.songs.length; MUZ.i = i; const s = MUZ.songs[i]; MUZ.busy = !s.g; muzUi('Učitavam: ' + s.name);
+  let buf; try { buf = await AUDIO.ctx.decodeAudioData(await (await songBlob(s)).arrayBuffer()); } catch (e) { buf = null; }
   if (tok !== MUZ.tok) return;
-  if (!buf || buf.duration < 3) { s.bad = true; MUZ.busy = false; muzUi('Ne mogu da pustim: ' + s.name + '. Probaj MP3.'); if (tries < MUZ.songs.length - 1) playSong(i + 1, tries + 1); else builtIn(); return; }
-  await new Promise(r => setTimeout(r, 20)); const a = s.info || (s.info = findBeats(buf.numberOfChannels > 1 ? [buf.getChannelData(0), buf.getChannelData(1)] : [buf.getChannelData(0)], buf.sampleRate)); if (tok !== MUZ.tok || MUZ.off) return;
+  if (!buf || buf.duration < 3) { s.bad = true; MUZ.busy = false; muzUi(s.g ? '' : 'Ne mogu da pustim: ' + s.name + '. Probaj MP3.'); if (tries < MUZ.songs.length - 1) playSong(i + 1, tries + 1); else builtIn(); return; }
+  await new Promise(r => setTimeout(r, 20)); const a = s.info || (s.info = s.g ? gInfo(s, buf) : findBeats(buf.numberOfChannels > 1 ? [buf.getChannelData(0), buf.getChannelData(1)] : [buf.getChannelData(0)], buf.sampleRate)); if (tok !== MUZ.tok || MUZ.off) return;
   applyShift(s); const base = Math.ceil(nowBeat() / 8 + 0.2) * 8; stopSong(); const c = AUDIO.ctx, src = c.createBufferSource(), g = c.createGain(); g.gain.value = Math.max(0.25, Math.min(2.2, 0.2 / (a.rms || 0.2))); src.buffer = buf; src.connect(g); g.connect(AUDIO.music);
   MUZ.t0 = c.currentTime + 0.06; src.start(MUZ.t0); src.onended = () => { if (MUZ.src === src) playSong(MUZ.i + 1); }; MUZ.src = src; MUZ.beats = a.beats; MUZ.k = 0; MUZ.base = base; AUDIO.bpm = a.bpm; MUZ.busy = false;
-  muzUi('♪ ' + s.name); toastSong('♪ ' + s.name); RH_.start = base + 2;
+  muzUi('♪ ' + (s.as || s.name)); toastSong('♪ ' + (s.as || s.name)); RH_.start = base + 2; s.as = ''; const nx = MUZ.songs[(i + 1) % MUZ.songs.length]; if (nx.g) songBlob(nx).catch(() => {});
 }
 function toastSong(t) { const e = $('song'); e.textContent = t; e.style.opacity = 1; clearTimeout(MUZ.tt); MUZ.tt = setTimeout(() => { e.style.opacity = 0; }, 5000); }
 function muzUi(t) {
-  const n = MUZ.songs.length, st = MUZ.off ? 'ISKLJUČENA' : n ? 'TVOJE PESME (' + n + ')' : 'IZ IGRE';
-  document.querySelectorAll('.muzState').forEach(e => { e.textContent = st; }); document.querySelectorAll('.muzInfo').forEach(e => { e.textContent = t || (n ? MUZ.songs.map(s => s.name).join(' · ').slice(0, 160) : 'Izaberi MP3 fajlove sa svog računara, npr. Dina Dvornika. Možeš i da ih prevučeš na ekran.'); }); document.querySelectorAll('.muzClear').forEach(e => { e.style.display = n ? '' : 'none'; });
+  const n = ownN(), st = MUZ.off ? 'ISKLJUČENA' : n ? 'TVOJE PESME (' + n + ')' : 'IZ IGRE';
+  document.querySelectorAll('.muzState').forEach(e => { e.textContent = st; }); document.querySelectorAll('.muzInfo').forEach(e => { e.textContent = t || (n ? MUZ.songs.filter(s => !s.g).map(s => s.name).join(' · ').slice(0, 160) : 'DJ ima svojih 6 pesama. Možeš da dodaš i svoje MP3 fajlove, ostaju samo na ovom uređaju.'); }); document.querySelectorAll('.muzClear').forEach(e => { e.style.display = n ? '' : 'none'; });
 }
 function muzDb(mode, fn) { return new Promise((ok) => { try { const q = indexedDB.open('kst_pesme', 1); q.onupgradeneeded = () => q.result.createObjectStore('p', { autoIncrement: true }); q.onerror = () => ok(null); q.onsuccess = () => { try { const tx = q.result.transaction('p', mode), r = fn(tx.objectStore('p')); tx.oncomplete = () => { ok(r ? r.result : null); q.result.close(); }; tx.onerror = tx.onabort = () => ok(null); } catch (e) { ok(null); } }; } catch (e) { ok(null); } }); }
 function addSongs(files) {
   const l = [...files].filter(f => /^audio\//.test(f.type) || /\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(f.name)); if (!l.length) { muzUi('To nije audio fajl. Probaj MP3.'); return; }
-  const first = MUZ.songs.length, add = l.map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), blob: f })); MUZ.songs.push(...add); setMuzOff(false); muzUi(); muzDb('readwrite', (st) => { add.forEach(s => st.add({ name: s.name, blob: s.blob })); return null; });
+  const first = ownN(), add = l.map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), blob: f })); MUZ.songs.splice(first, 0, ...add); if (MUZ.i >= first) MUZ.i += add.length; setMuzOff(false); muzUi(); muzDb('readwrite', (st) => { add.forEach(s => st.add({ name: s.name, blob: s.blob })); return null; });
   if (AUDIO.ctx) playSong(first);
 }
-function clearSongs() { MUZ.tok++; MUZ.songs = []; MUZ.i = -1; muzDb('readwrite', (st) => { st.clear(); return null; }); if (MUZ.beats) builtIn(); muzUi(); }
+function clearSongs() { MUZ.tok++; MUZ.songs = [...GSONGS]; MUZ.i = -1; muzDb('readwrite', (st) => { st.clear(); return null; }); MUZ.busy = false; if (AUDIO.ctx) playSong(firstSong()); muzUi(); }
 function setMuzOff(v) { MUZ.off = v; try { localStorage.setItem('kst_muzika', v ? 'off' : 'on'); } catch (e) { /* nema veze */ } }
 function toggleMusic() { setMuzOff(!MUZ.off); if (MUZ.off) { MUZ.tok++; if (AUDIO.ctx) builtIn(); toastSong('Muzika isključena'); } else if (MUZ.songs.length) playSong(Math.max(0, MUZ.i)); else toastSong('Muzika iz igre'); muzUi(); }
 function nextSong() { if (MUZ.off || !MUZ.songs.length || !AUDIO.ctx) return false; playSong(MUZ.i + 1); return true; }
 function askDj(skip) {
   if (skip !== true && djSong()) return;
-  if (!MUZ.songs.length) { say('DJ: Nemam to. Donesi svoje pesme pa puštam: ESC, „Ubaci svoje pesme”.', 5); return; } if (MUZ.off) { say('DJ: Neko mi je isključio struju. (M uključuje muziku)', 4); return; }
-  if (MUZ.djCd > NIGHT.t) { say('DJ: Polako, nije džuboks.', 2.5); return; } MUZ.djCd = NIGHT.t + 12; addFun(3); nextSong(); const n = MUZ.songs[MUZ.i]; say('DJ: Evo za tebe: „' + n.name + '”!', 4); sfx('coin');
+  if (MUZ.off) { say(TOUCH.on ? 'DJ: Neko mi je isključio struju. Uključi muziku u pauzi.' : 'DJ: Neko mi je isključio struju. (M uključuje muziku)', 4); return; } if (MUZ.djCd > NIGHT.t) { say('DJ: Polako, nije džuboks.', 2.5); return; }
+  const now = MUZ.src ? MUZ.songs[MUZ.i] : null, dj = PEOPLE.find(q => q.who === 'dj'), pick = (go, name) => () => { endTalk(); MUZ.djCd = NIGHT.t + 12; addFun(3); go(); say('DJ: Evo za tebe: „' + name + '”!', 4); sfx('coin'); };
+  const rows = GSONGS.map((g, i) => ({ x: '„' + g.name + '” · ' + g.opis + (g === now ? ' (svira)' : ''), go: g === now ? () => { endTalk(); say('DJ: Pa to već svira. Slušaš li ti mene?', 3); } : pick(() => { playG(i); if (NET.live) netSend({ k: 'song', i }); }, g.name) }));
+  const o = MUZ.songs.filter(q => !q.g), k = now && !now.g ? (MUZ.i + 1) % o.length : 0; if (o.length) rows.push({ x: 'Moja pesma: „' + o[k].name.slice(0, 30) + '”', go: pick(() => playSong(k), o[k].name) }); rows.push({ x: 'Ništa, samo gledam opremu', go: endTalk }); pan3(dj, 'DJ PULT', 'Šta da pustim?', rows);
 }
 function initMusic() {
   const pickF = $('songFile'); pickF.addEventListener('change', () => { addSongs(pickF.files); pickF.value = ''; });
   document.querySelectorAll('.muzAdd').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); pickF.click(); })); document.querySelectorAll('.muzTog').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); toggleMusic(); })); document.querySelectorAll('.muzClear').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); clearSongs(); }));
   document.addEventListener('dragover', (e) => e.preventDefault()); document.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length) addSongs(e.dataTransfer.files); });
-  muzUi(); muzDb('readonly', (st) => st.getAll()).then(r => { if (r && r.length) { MUZ.songs.unshift(...r.filter(s => s && s.blob)); muzUi(); if (AUDIO.ctx && !MUZ.src && !MUZ.busy) playSong(0); } });
+  muzUi(); muzDb('readonly', (st) => st.getAll()).then(r => { if (r && r.length) { const l = r.filter(s => s && s.blob); MUZ.songs.unshift(...l); if (MUZ.i >= 0) MUZ.i += l.length; muzUi(); if (l.length && AUDIO.ctx) playSong(0); } });
 }
 
 /* ===================== FAZA 4: GASERI U FAJRONTU ===================== */
@@ -3622,6 +3646,7 @@ function recv(m) {
   else if (m.k === 'bye') { const w = NET.pl.get(m.id || m.f); if (!w) return; if (NET.live) { w.gone = true; hidePl(w); say(plName(w) + ' je izašao iz igre.', 3); drawRank(); } else { NET.pl.delete(w.id); drawLobby(); } if (PAIR.on && PAIR.net === w.id) { PAIR.net = 0; endPair(true); } }
   if (!q || q.id === NET.me) return;
   if (m.k === 'st' && Array.isArray(m.a)) { const a = m.a; q.tx = fin(a[0], -99, 99); q.tz = fin(a[1], -99, 99); q.tf = fin(a[2], -5, 9); q.fr = Math.floor(fin(a[3], 0, 7)); q.flip = a[4] < 0 ? -1 : 1; q.bob = fin(a[5], 0, 1); q.dance = !!a[8]; q.score = Math.round(fin(a[9], 0, 99999)); const j = !!a[6], cup = PICE[a[7]] ? a[7] : null; if (q.p && (j !== q.j || !!a[10] !== !!q.wet || cup && cup !== q.cup)) { q.j = j; q.wet = !!a[10]; if (cup) q.cup = cup; dress(q.p, plP(q)); } if (q.p && !q.seen) { q.seen = true; q.p.x = q.tx; q.p.z = q.tz; } }
+  else if (m.k === 'song') { const i = Math.floor(fin(m.i, 0, GSONGS.length - 1)); if (NET.live && !ownN()) { playG(i); say(plName(q) + ' je naručio kod DJ-a: „' + GSONGS[i].name + '”', 3.5); } }
   else if (m.k === 'msg') { const t = PORUKE[Math.floor(fin(m.i, 0, 5))]; if (q.p) bubble(q.p, t, 3.5); if (q.p && Math.hypot(q.p.x - STATE.x, q.p.z - STATE.z) > 8) say(plName(q) + ' (' + gde(q) + '): ' + t, 4); }
   else if (m.k === 'toast') { SCO.toast.add(q.id); addFun(3); if (q.p) bubble(q.p, 'ŽIVELI!', 2.5); say(plName(q) + ' nazdravlja sa tobom!', 3); sfx('coin'); }
   else if (m.k === 'treat') { if (NIGHT.ended || NIGHT.modal === 'film') return; giveDrink('pivo'); say(plName(q) + ' te časti pivom!', 3.5); }
@@ -3640,7 +3665,7 @@ function netTime() { return (performance.now() - NET.t0) / 1000; }
 function netStart(seed, el) {
   if (NET.live) return; NET.live = true; NET.seed = seed; NET.t0 = performance.now() - el * 1000; const R = seedRnd(seed), pool = MISIJE.slice(), ms = EKIPNE.slice(); while (ms.length < 6) ms.push(pool.splice(Math.floor(R() * pool.length), 1)[0]); NET.ms = ms;
   for (const p of [...FR(), F3.goth, F3.bandGuy]) { p.x = p.z = -70; p.st = 'nema'; } for (const q of others()) spawnPl(q);   // u multiplayeru ekipa ste vi
-  $('lobby').style.display = 'none'; STATE.started = true; showPause(false); requestLock(); showControlsHintOnce(); updateHud2B(); say('Žurka počinje! Misije i rang lista: drži TAB. Poruke ekipi: tasteri 1 do 6.', 7); NET.iv = setInterval(netTick, 100);
+  $('lobby').style.display = 'none'; STATE.started = true; showPause(false); requestLock(); showControlsHintOnce(); updateHud2B(); say('Žurka počinje! Misije i rang lista: drži TAB. Poruke ekipi: tasteri 1 do 6.', 7); NET.iv = setInterval(netTick, 100); if (!ownN()) playG(seed);
 }
 function netTick() {
   if (!NET.live || NIGHT.ended) return; const f = NIGHT.dancing || NIGHT.modal || !STATE.paused ? ME.f || 0 : 0, r = (v) => Math.round(v * 100) / 100; netSend({ k: 'st', a: [r(STATE.x), r(STATE.z), r(STATE.floor), f, ME.flip, r(ME.bob || 0), PLAY.jacket === 'on' ? 1 : 0, HOLD.id, NIGHT.dancing ? 1 : 0, SCO.now || 0, PLAY.wet ? 1 : 0] });
@@ -3736,7 +3761,7 @@ function gothStih(i) {
 }
 function djSong() {   // vraća true ako DJ sad priča o pesmi za gotičarku
   const t = gothTask(); if (NET.live || !t || t.id !== 'pesma' || !t.on || t.done) return false; const D = CONFIG.dj, dj = PEOPLE.find(q => q.who === 'dj');
-  const pusti = () => { t.done = true; sfx('coin'); edge('#7a3aa0'); gothTodo('vrati se gotičarki'); say('DJ: Ide „' + t.s[0] + '”! Neko u niši upravo plače od sreće.', 5); };
+  const pusti = () => { t.done = true; sfx('coin'); edge('#7a3aa0'); gothTodo('vrati se gotičarki'); say('DJ: Ide „' + t.s[0] + '”! Neko u niši upravo plače od sreće.', 5); playG(5, t.s[0]); };
   if (F3.djC !== undefined && PLAY.circles > F3.djC) { pusti(); return true; }
   pan3(dj, 'DJ', '„' + t.s[0] + '”? To mi prazni podijum! ' + (F3.djC === undefined ? 'Prvo mi ga napuni.' : 'Još nisi napravio krug.'), [
     { x: 'Napraviću krug na podijumu, pa puštaš', go: () => { endTalk(); if (F3.djC === undefined) F3.djC = PLAY.circles; gothTodo('napravi krug, pa opet kod DJ-a'); say('DJ: Dogovoreno. Napravi krug, pa mi se javi.', 4); } },
@@ -4197,7 +4222,7 @@ window.KST = {
   MAP: KST_MAP, STATE, INPUT, GUESTS, GATES, SOLIDS, floorAt, roomAt, overlapsAny, collide,
   start() { STATE.started = true; showPause(false); },
   NIGHT, CONFIG, nightMinutes, timeStr, danceArea, barQueue, orderDrink, openBar, closeModal, endNight, usePhone, clockAim, gameKeyDown,
-  TOUCH, touchOn, tMode, FG, startFight, fightKey, isFlirt, talkMenu, startTalk, TU, TUT, openTut, GOTH, gothTalk, gothTask, gothTick, gothNext, setCha, legN, LEG, spam, pankSpawn, wcArrow, askNumber, talk3, askDj, atBar, dealStart, talkMenu, wingMenu, choose, askTreat, offerEvery, soc, F3, NET, HOLD, SCO, PAIR, PICE, takeDrink, sip, putDown, pickGlass, throwDrink, startPair, endPair, scoreParts, finalScore, hostRoom, joinRoom, openNet, netTarget, serveDrink, circleDone, mulB, danceHit,
+  TOUCH, touchOn, tMode, GSONGS, playG, wakeAudio, setAudioPlace, FG, startFight, fightKey, isFlirt, talkMenu, startTalk, TU, TUT, openTut, GOTH, gothTalk, gothTask, gothTick, gothNext, setCha, legN, LEG, spam, pankSpawn, wcArrow, askNumber, talk3, askDj, atBar, dealStart, talkMenu, wingMenu, choose, askTreat, offerEvery, soc, F3, NET, HOLD, SCO, PAIR, PICE, takeDrink, sip, putDown, pickGlass, throwDrink, startPair, endPair, scoreParts, finalScore, hostRoom, joinRoom, openNet, netTarget, serveDrink, circleDone, mulB, danceHit,
   setJacket, ME, DN, BT, OF, V3, FITS, HAIRS, myP, applyMe, openMaker, doneMaker, randomMe, zen, toggleDance, startBattle, battleKey, updateOffers, openOffer, giveDrink, kuzmaBattle, LANE_KEY, say, camera,
   PANK, NAV, clearWay, navNear, pankSpawn, pankGrab, updateLost, EKIPA2: EKIPA, talkMenu, tapBeat, ownBeat, MUZ, AUDIO, addSongs, playSong, nextSong, toggleMusic, clearSongs, findBeats, beatPhase, askDj,
   F3, EKIPA, withMe, FR, talk3, startBlackout, updateHud2B_: updateHud2B, join, strayOne, usePee, startRest, stopRest, exitNote, ARCH, drawPerson, fromArch, FRAMES, personParams,
