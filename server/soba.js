@@ -61,9 +61,21 @@ export class Soba extends DurableObject {
   }
 }
 
+// Server sam otvori probnu sobu, ubaci gosta i pošalje poruku tamo i nazad.
+async function provera(env) {
+  const t0 = Date.now(), soba = env.SOBE.get(env.SOBE.idFromName('provera')), udji = async (q) => { const r = await soba.fetch('https://soba/?k=' + crypto.randomUUID() + q, { headers: { Upgrade: 'websocket' } }); r.webSocket.accept(); return r.webSocket; };
+  try {
+    let h, g; const ok = await Promise.race([new Promise((r) => setTimeout(() => r(false), 5000)), (async () => {
+      h = await udji('&h=1'); const stiglo = new Promise((r) => h.addEventListener('message', (e) => { const x = JSON.parse(e.data); if (Array.isArray(x) && x[1].k) h.send(JSON.stringify({ t: [x[0]], m: { k: 'nazad' } })); if (x.ok) r(); })); await stiglo;
+      g = await udji(''); await new Promise((r) => g.addEventListener('message', (e) => { const x = JSON.parse(e.data); if (x.ok) g.send('{"k":"tamo"}'); if (x.k === 'nazad') r(); })); return true;
+    })()]); for (const w of [g, h]) if (w) w.close(4000, 'kraj'); return new Response(ok ? 'SOBE RADE (' + (Date.now() - t0) + ' ms)' : 'SOBE NE RADE: nema odgovora', { status: ok ? 200 : 503 });
+  } catch (e) { return new Response('SOBE NE RADE: ' + e.message, { status: 503 }); }
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), m = /^\/soba\/([^/]+)$/.exec(u.pathname); if (!m) return new Response('Nema ove strane.', { status: 404 });
+    if (m[1] === 'provera') return provera(env);
     const o = req.headers.get('Origin') || 'null'; if (!(o === 'null' || o.startsWith('file:') || o === u.origin || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o))) return new Response('Ne može.', { status: 403 });
     if (!ABC.test(m[1])) return new Response('Loš kod.', { status: 400 }); if (req.headers.get('Upgrade') !== 'websocket') return new Response('Server za sobe radi.', { status: 426 });
     return env.SOBE.get(env.SOBE.idFromName(m[1])).fetch(req);
