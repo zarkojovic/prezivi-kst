@@ -1,6 +1,9 @@
 {
   "name": "prezivi-kst",
+  "main": "server/soba.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "SOBE", "class_name": "Soba" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Soba"] }]
 }

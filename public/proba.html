@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Test veze sa sobom</title>
+<style>body{background:#140a20;color:#fff;font:18px/1.6 monospace;padding:24px;max-width:560px;margin:auto}h1{color:#ffd21a;font-size:24px}#r{color:#7cff6a}</style></head><body><h1>Test veze sa sobom</h1><div id="l"></div><h2 id="r">Proveravam...</h2>
+<script>
+const L = (t) => { const d = document.createElement('div'); d.textContent = t; l.appendChild(d); }, kod = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVZ'[Math.floor(Math.random() * 20)]).join(''), U = location.origin.replace(/^http/, 'ws') + '/soba/' + kod + '?k=proba' + Math.random();
+let gotovo = false, t0 = 0; const kraj = (t, ok) => { if (gotovo) return; gotovo = true; r.textContent = t; if (!ok) r.style.color = '#ff8a5a'; h.close(4000); };
+const h = new WebSocket(U + '&h=1'); h.onerror = () => kraj('NE RADI: server za sobe nije dostupan.'); setTimeout(() => kraj('NE RADI: server ne odgovara.'), 12000);
+h.onmessage = (e) => { const m = JSON.parse(e.data); if (m.ok) { L('Soba otvorena.'); const g = new WebSocket(U); g.onmessage = (q) => { const x = JSON.parse(q.data); if (x.ok) { L('Gost je ušao.'); t0 = performance.now(); g.send('{"k":"msg"}'); } else if (x.k === 'pong') { L('Poruka tamo i nazad: ' + Math.round(performance.now() - t0) + ' ms'); kraj('RADI. Možeš u sobu.', true); } }; } else if (Array.isArray(m) && m[1].k) h.send(JSON.stringify({ t: [m[0]], m: { k: 'pong' } })); };
+</script></body></html>
