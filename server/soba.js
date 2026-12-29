@@ -77,7 +77,10 @@ async function provera(env) {
 
 export default {
   async fetch(req, env) {
-    const u = new URL(req.url); if (u.pathname === '/rang') return req.method === 'OPTIONS' ? new Response(null, { headers: CORS }) : env.RANG.get(env.RANG.idFromName('svi')).fetch(req);
+    const u = new URL(req.url); if (u.pathname === '/rang') {
+      if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+      try { return await env.RANG.get(env.RANG.idFromName('svi')).fetch(req); } catch (e) { console.error(e); return new Response(JSON.stringify({ greska: String(e.message) }), { status: 503, headers: CORS }); }
+    }
     const m = /^\/soba\/([^/]+)$/.exec(u.pathname); if (!m) return new Response('Nema ove strane.', { status: 404 });
     if (m[1] === 'provera') return provera(env);
     const o = req.headers.get('Origin') || 'null'; if (!(o === 'null' || o.startsWith('file:') || o === u.origin || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o))) return new Response('Ne može.', { status: 403 });
