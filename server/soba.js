@@ -1,5 +1,8 @@
 // Sobe za „Preživi KST”: svaki kod sobe je jedan Durable Object koji prosleđuje poruke domaćinu i gostima.
 import { DurableObject } from 'cloudflare:workers';
+import { Rang, CORS } from './rang.js';
+
+export { Rang };
 
 const ABC = /^[A-Z]{4}$/, MAX_GOSTIJU = 10, CEKAJ = 45000, NAMERNO = [1000, 1001, 1005, 4000];
 const att = (ws) => ws.deserializeAttachment() || { x: 1 };
@@ -74,7 +77,8 @@ async function provera(env) {
 
 export default {
   async fetch(req, env) {
-    const u = new URL(req.url), m = /^\/soba\/([^/]+)$/.exec(u.pathname); if (!m) return new Response('Nema ove strane.', { status: 404 });
+    const u = new URL(req.url); if (u.pathname === '/rang') return req.method === 'OPTIONS' ? new Response(null, { headers: CORS }) : env.RANG.get(env.RANG.idFromName('svi')).fetch(req);
+    const m = /^\/soba\/([^/]+)$/.exec(u.pathname); if (!m) return new Response('Nema ove strane.', { status: 404 });
     if (m[1] === 'provera') return provera(env);
     const o = req.headers.get('Origin') || 'null'; if (!(o === 'null' || o.startsWith('file:') || o === u.origin || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o))) return new Response('Ne može.', { status: 403 });
     if (!ABC.test(m[1])) return new Response('Loš kod.', { status: 400 }); if (req.headers.get('Upgrade') !== 'websocket') return new Response('Server za sobe radi.', { status: 426 });

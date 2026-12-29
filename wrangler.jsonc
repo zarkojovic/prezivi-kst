@@ -4,6 +4,6 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": { "directory": "./public" },
-  "durable_objects": { "bindings": [{ "name": "SOBE", "class_name": "Soba" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Soba"] }]
+  "durable_objects": { "bindings": [{ "name": "SOBE", "class_name": "Soba" }, { "name": "RANG", "class_name": "Rang" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Soba"] }, { "tag": "v2", "new_sqlite_classes": ["Rang"] }]
 }

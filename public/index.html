@@ -149,6 +149,10 @@
   #trToast { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -140px); transition: transform .4s; z-index: 12; display: flex; gap: 12px; align-items: center; background: #1a1030; border: 3px solid #ffd21a; box-shadow: 5px 5px 0 #d0202a; padding: 8px 18px; pointer-events: none; } #trToast.on { transform: translate(-50%, 0); } #trToast b { font-size: 36px; } #trToast i { display: block; font-size: 13px; font-style: normal; color: #7cff6a; } #trToast span { display: block; font-size: 21px; color: #ffd21a; } #trToast small { font-size: 13px; color: #ff8ad0; }
   @media (max-width: 760px) { #trGrid { grid-template-columns: 1fr 1fr; } } @media (max-height: 560px) { body.touch #trof { zoom: .72; } body.touch #nights { zoom: .5; } body.touch #nights .card { padding: 9px 12px; } body.touch #trToast { zoom: .72; } }
   #nights, #end { overflow: auto; justify-content: safe center; box-sizing: border-box; } @media (max-height: 820px) { #nights { zoom: .85; } #end { zoom: .85; } } @media (max-height: 560px) { body.touch #nights { zoom: .52; } body.touch #end { zoom: .5; } }
+  #legLine { color: #ffd21a; font-size: 18px; margin: 4px 0 10px; } #legLine:empty { display: none; } #rangMe { color: #7cff6a; font-size: 17px; margin: 4px 0 8px; text-align: center; }
+  #rang { display: none; z-index: 9; background: radial-gradient(circle at 50% 30%, #2b1f6e 0%, #0a0818 75%); overflow: auto; justify-content: safe center; padding: 14px; box-sizing: border-box; } #rang h1 { font-size: 40px; margin: 0 0 6px; } #rgTabs { display: flex; gap: 10px; } #rgTabs .btn { opacity: .55; } #rgTabs .btn.on { opacity: 1; } #rgList { width: 100%; max-width: 620px; margin: 8px 0; max-height: 56vh; overflow: auto; flex: none; touch-action: pan-y; }
+  .rgR { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: rgba(0,0,0,.4); border-bottom: 2px solid #3a2c66; text-align: left; font-size: 18px; } .rgR .i { width: 44px; text-align: center; color: #b8a8e0; } .rgR .n { flex: 1; min-width: 0; } .rgR small { display: block; font-size: 12px; color: #b8a8e0; } .rgR .s { color: #ffd21a; } .rgR.t1 { background: rgba(120,80,10,.55); font-size: 21px; } .rgR.t2, .rgR.t3 { background: rgba(80,60,120,.5); } .rgR.me { outline: 2px solid #7cff6a; outline-offset: -2px; } .rgR.me .n { color: #7cff6a; } #rgList .p { display: block; text-align: center; padding: 10px; }
+  @media (max-height: 560px) { body.touch #rang { zoom: .72; } body.touch #rgList { max-height: 74vh; } }
 </style>
 </head>
 <body>
@@ -195,21 +199,22 @@
   <h1 id="endHead"></h1>
   <p id="endText"></p>
   <div id="endTitle"></div>
-  <div id="grade"></div><div id="gradeT"></div>
+  <div id="grade"></div><div id="gradeT"></div><div id="rangMe"></div>
   <div id="endCols"><div id="scoreBox"></div><div id="rankBox"></div></div>
   <h3 id="trEndH"></h3><div id="trEnd" class="trList"></div>
   <div id="endStats" style="display:none"></div>
-  <div><button class="btn" id="restartBtn">IGRAJ PONOVO [R]</button> <button class="btn trOpen">🏆 TROFEJI</button> <button class="btn" id="homeBtn">POČETNI EKRAN</button></div>
+  <div><button class="btn" id="restartBtn">IGRAJ PONOVO [R]</button> <button class="btn trOpen">🏆 TROFEJI</button> <button class="btn rgOpen">👑 RANG LISTA</button> <button class="btn" id="homeBtn">POČETNI EKRAN</button></div>
 </div>
 <div id="freeHint" class="px">Miš nije zaključan — pomeraj miš ili koristi strelice ← → za okretanje</div>
 <div id="bubbles"></div>
 <div id="rhythm" class="px"><div id="dMove"></div><canvas id="dCan" width="300" height="430"></canvas><div id="rMeter"><i id="rFill"></i></div><div id="rText"></div><div id="dRow"><b id="dMul">x1</b><div id="dBarN"><i id="dNext"></i></div><span id="dCombo"></span></div><div class="dHelp">Strelice ili WASD · F prekini · C kamera</div></div>
 <div id="peeFx"></div><div id="sleepy"></div><div id="lidA"></div><div id="lidB"></div><div id="need"></div><div id="edge"></div>
 <div id="touch"><div id="tPad"><div id="tKnob"></div></div><div id="tBtns"></div></div><div id="tTop"><button id="tPair">P PRIHVATI PLES</button><button id="tCam">KAMERA</button><button id="tMsg">PORUKA</button><button id="tList">LISTA</button><button id="tPhone">TELEFON</button><button id="tPause">❚❚</button></div>
+<div id="rang" class="screen px"><h1>LEGENDE KST-a</h1><div id="rgTabs"><button class="btn" id="rgT1">LEGENDE</button><button class="btn" id="rgT2">NAJBOLJE VEČE</button></div><div class="small" id="rgInfo"></div><div id="rgList"></div><div class="small" id="rgFoot"></div><button class="btn" id="rgClose">NAZAD</button></div>
 <div id="trToast" class="px"></div><div id="trof" class="screen px"><h1>TROFEJI <span class="trCnt"></span></h1><div class="small">Broje se kroz sve večeri. Neki daju nagradu koju nosiš.</div><div id="trGrid"></div><button class="btn" id="trClose">NAZAD</button></div>
 <div id="turn" class="px"><div>⟳</div>Okreni telefon vodoravno.<br>KST ne staje uspravno.</div><div id="skor" class="px"></div><div id="pops" class="px"></div><div id="cupInfo" class="px"></div><div id="board" class="px"></div>
 <div id="battle" class="px"><h3 id="bTitle"></h3><div id="bBig"></div><div id="bDots"></div><div id="bText"></div></div>
-<div id="maker" class="screen px"><h1>KO IZLAZI VEČERAS?</h1><div id="mkBox"><div id="mkStage"><canvas id="mkView" width="48" height="96"></canvas></div><div id="mkSide"><div class="mkRow"><b>Ime</b><input id="mkName" maxlength="12" placeholder="nadimak" autocomplete="off" spellcheck="false"></div><div id="mkRows"></div></div></div><div id="mkBtns"><button class="btn" id="mkRnd">NASUMIČNO</button><button class="btn" id="mkGo">TO SAM JA ▶</button></div></div>
+<div id="maker" class="screen px"><h1>KO IZLAZI VEČERAS?</h1><div id="mkBox"><div id="mkStage"><canvas id="mkView" width="48" height="96"></canvas></div><div id="mkSide"><div class="mkRow"><b>Ime</b><input id="mkName" maxlength="12" placeholder="nadimak (vidi se na rang listi)" autocomplete="off" spellcheck="false"></div><div id="mkRows"></div></div></div><div id="mkBtns"><button class="btn" id="mkRnd">NASUMIČNO</button><button class="btn" id="mkGo">TO SAM JA ▶</button></div></div>
 <div id="fight" class="px"><div id="fTop"><div class="fb"><span>TI</span><i><b id="fMe"></b></i></div><div id="fTitle"></div><div class="fb r"><span>ON/ONA</span><i><b id="fOp"></b></i></div></div><div id="fCue"><div id="fRing"></div><div id="fArrow"></div></div><div id="fBig"></div><div id="fBot"><div id="fHelp"></div><div id="fRage"></div><div class="small">Strelice ili A S D: izmakni · SPACE ili klik: gurni · ↑ ili W: juriš</div></div></div>
 <div id="duel" class="px"><h3 id="dTitle"></h3><div id="dBar"><div id="dZone"></div><div id="dCur"></div></div><div id="dScore"></div><div class="small">[SPACE] ili klik kad je bela crta u zelenom</div></div>
 <div id="talk" class="panel px"><h3 id="tHead"></h3><div id="tText"></div><div id="tRows"></div><div class="small" id="tFoot"></div></div>
@@ -238,9 +243,11 @@
   <h1>PREŽIVI KST</h1>
   <h2>JEDNA NOĆ U KST-U</h2>
   <p id="intro">Petak, 23:00. Imaš 1500 dinara, telefon na 3% i jedan cilj:<br>preživi do jutra i uhvati prvu 27-icu za Mirijevo.<br>Tri drugara su ti se izgubila u klubu. Nađi ih.<br>Pazi na energiju, na jaknu i na to šta pričaš ljudima.</p>
+  <div id="legLine"></div>
   <div class="blink" id="clickTxt">KLIKNI ZA POČETAK</div>
   <button class="btn tutOpen" id="tutBtn0">? KAKO SE IGRA</button>
   <button class="btn trOpen">🏆 TROFEJI <span class="trCnt"></span></button>
+  <button class="btn rgOpen">👑 RANG LISTA</button>
   <button class="btn" id="instBtn" style="display:none">INSTALIRAJ IGRU</button>
   <div id="instHow">Na iPhone-u: dodirni Podeli (kvadrat sa strelicom), pa „Dodaj na početni ekran”.</div>
 </div>
@@ -249,6 +256,7 @@
   <button class="btn" id="resume">NASTAVI [ESC]</button>
   <button class="btn tutOpen">KAKO SE IGRA</button>
   <button class="btn trOpen">🏆 TROFEJI <span class="trCnt"></span></button>
+  <button class="btn rgOpen">👑 RANG LISTA</button>
   <button class="btn" id="quitBtn">IZAĐI NA POČETNI EKRAN</button>
   <button class="btn muzAdd">🎵 UBACI SVOJE PESME</button>
   <button class="btn muzTog">MUZIKA: <span class="muzState"></span></button>
@@ -2445,7 +2453,7 @@ function endNight(kind) {
     '<div>Novac</div><div>' + STATE.money + ' RSD</div>' +
     '<div>Pića</div><div>' + total + ' (pivo ' + d.pivo + ', žestina ' + d.zesta + ', voda ' + d.voda + ')</div>' +
     '<div>Zabava</div><div>' + Math.round(NIGHT.fun) + ' / 100</div>';
-  HOLD.id = null; holdHud(); finalScore(kind); trEnd(kind); if (NET.live) { netSend({ k: 'end', kind, s: SCO.done.s }); $('board').style.display = 'none'; $('restartBtn').textContent = 'NOVA ŽURKA, ISTA SOBA [R]'; drawRank(); }
+  HOLD.id = null; holdHud(); finalScore(kind); trEnd(kind); rangEnd(kind); if (NET.live) { netSend({ k: 'end', kind, s: SCO.done.s }); $('board').style.display = 'none'; $('restartBtn').textContent = 'NOVA ŽURKA, ISTA SOBA [R]'; drawRank(); }
   $('end').className = 'screen px ' + E.cls; $('end').style.display = 'flex';
   $('fade').style.display = 'none'; $('phone').style.display = 'none'; $('bar').style.display = 'none'; $('confirm').style.display = 'none';
   if (document.pointerLockElement) document.exitPointerLock();
@@ -3293,7 +3301,7 @@ function makerRows() {
     { k: 'g', n: 'Ko si', v: c.g === 'm' ? 'Muško' : 'Žensko', go: () => { c.g = c.g === 'm' ? 'f' : 'm'; c.kosa = 0; c.fit = 0; c.boja = 0; } },
     { k: 'fit', n: 'Stil', v: FITS[c.g][c.fit].ime, len: 6 }, { k: 'boja', n: 'Boja', sw: FITS[c.g][c.fit].boje[c.boja], len: 5 },
     { k: 'kosa', n: 'Frizura', v: H[c.kosa % H.length][1], len: H.length }, { k: 'kosaB', n: 'Boja kose', sw: HAIRC[c.kosaB], len: HAIRC.length }, { k: 'koza', n: 'Koža', sw: SKINS[c.koza], len: SKINS.length }, { k: 'naocare', n: 'Naočare', v: ['Bez', 'Tanke', 'Velike'][c.naocare], len: 3 }];
-  if (c.g === 'm') R.push({ k: 'brada', n: 'Brada', v: BRADA[c.brada], len: 4 }); R.push(dodRow()); return R;
+  if (c.g === 'm') R.push({ k: 'brada', n: 'Brada', v: BRADA[c.brada], len: 4 }); R.push(dodRow(), javnoRow()); return R;
 }
 function drawMaker() {
   const box = $('mkRows'); box.textContent = '';
@@ -3652,7 +3660,7 @@ function inviteUrl() { return /^https?:$/.test(location.protocol) ? location.ori
 function lobbySay(t, bad) { $('lbMsg').textContent = t; $('lbMsg').style.color = bad ? '#ff8a5a' : '#c8c0e0'; }
 function openLobby() { PLAY.picking = false; $('nights').style.display = 'none'; $('lobby').style.display = 'flex'; $('lbCode').value = ''; drawLobby(); }
 function leaveLobby() { netStop(); $('lobby').style.display = 'none'; lobbySay(''); openNights(); }
-function netStop() { try { sessionStorage.removeItem('kst_soba'); } catch (e) { /* */ } if (NET.peer) NET.peer.destroy(); Object.assign(NET, { peer: null, host: false, code: '', up: null, live: false }); NET.conns.clear(); NET.pl.clear(); }
+function netStop() { try { sessionStorage.removeItem('kst_soba'); } catch (e) { /* */ } if (NET.peer) NET.peer.destroy(); Object.assign(NET, { peer: null, host: false, code: '', up: null, live: false, wait: false }); NET.conns.clear(); NET.pl.clear(); }
 function saveRoom() { try { sessionStorage.setItem('kst_soba', JSON.stringify({ code: NET.code, host: NET.host })); } catch (e) { /* */ } }
 function hostRoom(code, tries = 0) {
   if (NET.peer) return; NET.code = code || Array.from({ length: 4 }, () => ABC[Math.floor(RR() * ABC.length)]).join(''); NET.host = true; NET.me = 1; lobbySay('Otvaram sobu...'); drawLobby(); const p = NET.peer = new SobaPeer(NET.code);
@@ -3668,13 +3676,14 @@ function joinRoom(code, tries = 0) {
   p.on('error', (e) => { if (p !== NET.peer || ok && e.type === 'network') return; if (e.type === 'peer-unavailable') again('Nema sobe sa kodom ' + code + '. Proveri slova.'); else netErr(e); }); setTimeout(() => again('Ne mogu da uđem u sobu ' + code + '. Proveri internet, pa probaj ponovo.'), 15000);
 }
 function netErr(e) { const t = ['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type) ? 'Ne mogu da dobijem server za spajanje. Proveri internet.' : 'Greška u vezi: ' + e.type; if (NET.live) return; if (NET.peer) NET.peer.destroy(); NET.peer = null; NET.code = ''; NET.open = false; NET.pl.clear(); lobbySay(t, true); drawLobby(); }
-function hostGone() { if (!NET.live) { netStop(); lobbySay('Domaćin je zatvorio sobu.', true); drawLobby(); return; } for (const q of others()) { q.gone = true; hidePl(q); } NET.up = null; say('Domaćin je izašao, veza je pukla. Nastavljaš sam.', 6); drawRank(); }
+function hostGone() { if (NET.wait) { const c = NET.code; netStop(); joinRoom(c, 40); return; } if (!NET.live) { netStop(); lobbySay('Domaćin je zatvorio sobu.', true); drawLobby(); return; } for (const q of others()) { q.gone = true; hidePl(q); } NET.up = null; say('Domaćin je izašao, veza je pukla. Nastavljaš sam.', 6); drawRank(); }
 function dropConn(c) { const id = NET.conns.get(c); if (!id) return; NET.conns.delete(c); recv({ k: 'bye', f: id }); netSend({ k: 'bye', id }); }
 function plList() { return [...NET.pl.values()].filter(q => !q.gone).map(q => [q.id, q.cfg]); }
 function hostGot(c, m) {
   if (!m || typeof m !== 'object') return; let id = NET.conns.get(c);
+  if (m.k === 'join' && !id && NET.live && (NIGHT.ended || NIGHT.closing || netTime() > 540)) { c.send({ k: 'hi', id: c.gid }); c.send({ k: 'wait', ime: ME.cfg.ime || '' }); return; }   // staro veče je gotovo, ne ubacuj ga unutra
   if (m.k === 'join') { if (id || NET.pl.size >= NET_MAX) return; id = c.gid; NET.conns.set(c, id); addPl(id, m.cfg); c.send({ k: 'hi', id }); const l = { k: 'lobby', pl: plList() }; netSend(l); recv(l); if (NET.live) c.send({ k: 'start', seed: NET.seed, el: netTime() }); return; }
-  if (!id || ['lobby', 'start', 'hi', 'full'].includes(m.k)) return; m.f = id;   // pošiljaoca određuje domaćin
+  if (!id || ['lobby', 'start', 'hi', 'full', 'wait'].includes(m.k)) return; m.f = id;   // pošiljaoca određuje domaćin
   if (m.to && m.to !== 1) { for (const [q, i] of NET.conns) if (i === m.to && q.open) q.send(m); return; } recv(m); if (!m.to && m.k !== 'st') for (const [q, i] of NET.conns) if (i !== id && q.open) q.send(m);
 }
 function netSend(m, to) { if (!NET.peer) return; if (to) m.to = to; if (!NET.host) { if (NET.up && NET.up.open) NET.up.send(m); return; } m.f = 1; for (const [c, i] of NET.conns) if (c.open && (!to || i === to)) c.send(m); }
@@ -3682,6 +3691,7 @@ const fin = (v, a, b) => Math.max(a, Math.min(b, +v || 0));
 function recv(m) {
   if (!m || typeof m !== 'object') return; const q = NET.pl.get(m.f);
   if (m.k === 'lobby') { if (!Array.isArray(m.pl)) return; const s = new Set(); for (const [id, cfg] of m.pl.slice(0, NET_MAX)) { s.add(id); const n = addPl(id, cfg); if (!n.p && NET.live && id !== NET.me) { spawnPl(n); say(plName(n) + ' ulazi u klub!', 3); } } if (!NET.live) for (const id of [...NET.pl.keys()]) if (!s.has(id)) NET.pl.delete(id); drawLobby(); }
+  else if (m.k === 'wait') { NET.wait = true; lobbySay((String(m.ime || '').slice(0, 12) || 'Domaćin') + ' još završava staro veče. Ostani ovde, ulaziš sam čim počne nova žurka.'); drawLobby(); }
   else if (m.k === 'start') netStart(+m.seed || 1, fin(m.el, 0, 600));
   else if (m.k === 'bye') { const w = NET.pl.get(m.id || m.f); if (!w) return; if (NET.live) { w.gone = true; hidePl(w); say(plName(w) + ' je izašao iz igre.', 3); drawRank(); } else { NET.pl.delete(w.id); drawLobby(); } if (PAIR.on && PAIR.net === w.id) { PAIR.net = 0; endPair(true); } }
   if (!q || q.id === NET.me) return;
@@ -4033,6 +4043,38 @@ function kuzmaRevans(p) {
   const w = F3.kuzWins || 0; if (w >= 3 || NIGHT.closing || NIGHT.modal) return; const n = Math.floor(+TR.c.kuzma || 0);
   pan3(p, 'KUZMA HOĆE REVANŠ', '„Čekaj, čekaj! To mi je bilo zagrevanje. Još jednom, ali teže!”' + (n < 5 ? '  (za titulu: ' + n + '/5)' : ''), [{ x: 'Ajde, za titulu!', go: () => { endTalk(); kuzmaBattle(p); } }, { x: 'Drugi put, imamo bus', go: endTalk }]);
 }
+/* ===================== RANG LISTA SVIH IGRAČA ===================== */
+const RG = { d: null, tab: 'legende', open: false, busy: false, javno: true, id: '' };
+try { RG.id = localStorage.getItem('kst_igrac') || ''; if (!/^[0-9a-f]{32}$/.test(RG.id)) { RG.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kst_igrac', RG.id); } RG.javno = localStorage.getItem('kst_javno') !== '0'; RG.d = JSON.parse(localStorage.getItem('kst_rang') || 'null'); } catch (e) { /* bez pamćenja */ }
+const ZVANJA = [[150000, 'Živa legenda'], [75000, 'Legenda'], [35000, 'Domaćin šanka'], [12000, 'Stalna postava'], [0, 'Brucoš']], zvanje = (uk) => ZVANJA.find(z => uk >= z[0])[1], tac = (n) => String(Math.floor(+n || 0)).replace(/\B(?=(\d{3})+$)/g, '.');
+function rangUrl() { return sobaUrl('').replace(/^ws/, 'http').replace(/\/soba\/$/, '/rang'); }
+function rangQ() { try { const q = JSON.parse(localStorage.getItem('kst_rang_red') || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+function rangSetQ(q) { try { localStorage.setItem('kst_rang_red', JSON.stringify(q.slice(-10))); } catch (e) { /* */ } }
+async function rangSync(javno) {   // šalje sve što čeka i vraća listu; bez neta čeka sledeći put
+  if (RG.busy) return RG.busy; const q = RG.javno ? rangQ() : [], b = { k: RG.id, ime: ME.cfg.ime || '', tr: trCount(), r: q }; if (javno !== undefined) b.javno = javno;
+  RG.busy = (async () => { try { const r = await fetch(rangUrl(), { method: 'POST', body: JSON.stringify(b) }); if (!r.ok) throw new Error('rang'); const d = await r.json(); if (!Array.isArray(d.legende) || !Array.isArray(d.vece)) throw new Error('rang'); const s = new Set(q.map(x => x.n)); rangSetQ(rangQ().filter(x => !s.has(x.n))); RG.d = d; RG.err = false; try { localStorage.setItem('kst_rang', JSON.stringify(d)); } catch (e) { /* */ } } catch (e) { RG.err = true; } RG.busy = false; drawRang(); })(); return RG.busy;
+}
+function rangOld() {   // večeri odigrane pre nego što je lista postojala
+  if (!RG.javno) return; try { if (localStorage.getItem('kst_rang_staro')) return; localStorage.setItem('kst_rang_staro', '1'); const L = JSON.parse(localStorage.getItem('kst_skor') || '[]'); if (L.length) { rangSetQ(rangQ().concat(L.map((q, i) => ({ n: 'staro' + i, s: Math.floor(+q.s || 0), kraj: '' })))); rangSync(); } } catch (e) { /* */ }
+}
+function rangEnd(kind) {
+  const e = $('rangMe'); e.textContent = ''; if (NIGHT.sandbox || !RG.javno || !SCO.done) return; rangSetQ(rangQ().concat({ n: Math.random().toString(36).slice(2, 14), s: SCO.done.s, kraj: kind })); const pre = RG.d && RG.d.ja; e.textContent = 'Šaljem skor na rang listu...';
+  const go = () => rangSync().then(() => { const j = RG.d && RG.d.ja; if (RG.err || !j) { e.textContent = 'Nema interneta. Skor ide na rang listu sledeći put.'; return; } e.textContent = (j.ml === 1 ? '👑 TI SI NAJVEĆA LEGENDA KST-a!' : 'Legende KST-a: ' + j.ml + '. mesto od ' + RG.d.n) + (j.best === SCO.done.s && (!pre || j.best > pre.best) ? '  ·  Tvoj rekord! Najbolje veče: ' + j.mv + '. mesto' : ''); }); if (RG.busy) RG.busy.then(go); else go();
+}
+function drawRang() {
+  const d = RG.d, k = d && d.legende[0], l = $('legLine'); l.textContent = k ? '👑 Najveća legenda KST-a: ' + k.ime + ' (' + tac(k.uk) + ')' : ''; if (!RG.open) return;
+  const leg = RG.tab === 'legende', g = $('rgList'), c = (t, x) => { const e = document.createElement('span'); e.textContent = t; if (x) e.className = x; return e; }, R = (i, q, me) => { const r = document.createElement('div'); r.className = 'rgR' + (me ? ' me' : '') + (i < 4 ? ' t' + i : ''); const n = c(q.ime, 'n'), z = document.createElement('small'); z.textContent = leg ? zvanje(q.uk) + ' · ' + q.vece + (q.vece % 10 === 1 && q.vece % 100 !== 11 ? ' veče' : ' večeri') + ' · 🏆 ' + q.tr : 'ocena ' + ocena(q.best)[1] + ' · ' + q.dan.split('-').reverse().map(Number).join('. ') + '.'; n.appendChild(z); r.append(c(i === 1 ? '👑' : i + '.', 'i'), n, c(tac(leg ? q.uk : q.best), 's')); return r; };
+  $('rgT1').classList.toggle('on', leg); $('rgT2').classList.toggle('on', !leg); $('rgInfo').textContent = leg ? 'Poeni sa svih večeri zajedno.' : 'Najbolji skor u jednoj večeri.'; g.textContent = '';
+  if (!d) { g.append(c(RG.err ? 'Ne mogu da učitam listu. Proveri internet.' : 'Učitavam...', 'p')); return; } const L = d[RG.tab], j = d.ja; L.forEach((q, i) => g.append(R(i + 1, q, j && q.p === j.p))); if (!L.length) g.append(c('Još nema nikoga. Prvo mesto te čeka.', 'p')); if (j && !L.some(q => q.p === j.p)) g.append(c('...', 'p'), R(leg ? j.ml : j.mv, j, true));
+  $('rgFoot').textContent = (RG.err ? 'Nema interneta, ovo je poslednja lista koju imam. ' : '') + 'Igrača ukupno: ' + d.n + (RG.javno ? '' : '. Ti si sakriven (Izmeni lika).');
+}
+function openRang() { RG.open = true; $('rang').style.display = 'flex'; $('rang').scrollTop = 0; drawRang(); rangSync(); }
+function closeRang() { RG.open = false; $('rang').style.display = 'none'; }
+function javnoRow() { return { n: 'Rang lista', v: RG.javno ? 'Vidim se' : 'Sakrij me', step: () => { RG.javno = !RG.javno; try { localStorage.setItem('kst_javno', RG.javno ? '1' : '0'); } catch (e) { /* */ } if (RG.busy) RG.busy.then(() => rangSync(RG.javno)); else rangSync(RG.javno); } }; }
+function initRang() {
+  document.querySelectorAll('.rgOpen').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); openRang(); })); $('rang').addEventListener('click', (e) => e.stopPropagation()); $('rgClose').addEventListener('click', closeRang); $('rgT1').addEventListener('click', () => { RG.tab = 'legende'; drawRang(); }); $('rgT2').addEventListener('click', () => { RG.tab = 'vece'; drawRang(); });
+  window.addEventListener('keydown', (e) => { if (!RG.open) return; e.stopImmediatePropagation(); if (['Escape', 'KeyE', 'Enter'].includes(e.code) && !e.repeat) closeRang(); }, true); drawRang(); rangSync(); $('mkGo').addEventListener('click', rangOld);
+}
 /* ===================== TELEFON: džojstik, dugmad, ceo ekran, instalacija ===================== */
 const TOUCH = { on: false, mode: '', stick: null, look: null, held: new Map(), slow: 0, fpsT: 0, fpsN: 0, wake: null, install: null };
 function tKey(code, down) { document.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, bubbles: true, cancelable: true })); }
@@ -4357,7 +4399,7 @@ function loop(now) {
 /* ---------- boot ---------- */
 buildTextures(); buildTexturesV2(); buildWorld(); spawnStaff(); spawnHangouts(); spawnGuests(); spawnFriends(); initHands(); initMusic(); drawClock();
 STATE.floor = floorAt(STATE.x, STATE.z); STATE.eye = STATE.floor + EYE;
-resize(); updateHud(); updateStatsHud(); updateHud2B(); showPause(true); initPwa(); initTrof(); initNet(); wcGuests(); requestAnimationFrame(loop);
+resize(); updateHud(); updateStatsHud(); updateHud2B(); showPause(true); initPwa(); initTrof(); initRang(); initNet(); wcGuests(); requestAnimationFrame(loop);
 if (location.hash.includes('fps')) $('fps').style.display = 'block';
 
 /* ---------- test hooks (used by automated tests only) ---------- */
@@ -4365,7 +4407,7 @@ window.KST = {
   MAP: KST_MAP, STATE, INPUT, GUESTS, GATES, SOLIDS, floorAt, roomAt, overlapsAny, collide,
   start() { STATE.started = true; showPause(false); },
   NIGHT, CONFIG, nightMinutes, timeStr, danceArea, barQueue, orderDrink, openBar, closeModal, endNight, usePhone, clockAim, gameKeyDown,
-  TR, TROF, trAdd, trOnce, trPoll, openTrof, closeTrof, AX, alexTalk, kuzmaRevans, trNext, mkPerson, TOUCH, touchOn, tMode, GSONGS, playG, wakeAudio, setAudioPlace, FG, startFight, fightKey, isFlirt, talkMenu, startTalk, TU, TUT, openTut, GOTH, gothTalk, gothTask, gothTick, gothNext, setCha, legN, LEG, spam, pankSpawn, wcArrow, askNumber, talk3, askDj, atBar, dealStart, talkMenu, wingMenu, choose, askTreat, offerEvery, soc, F3, NET, HOLD, SCO, PAIR, PICE, takeDrink, sip, putDown, pickGlass, throwDrink, startPair, endPair, scoreParts, finalScore, hostRoom, joinRoom, openNet, netTarget, serveDrink, circleDone, mulB, danceHit,
+  RG, openRang, closeRang, rangSync, rangQ, netTime, TR, TROF, trAdd, trOnce, trPoll, openTrof, closeTrof, AX, alexTalk, kuzmaRevans, trNext, mkPerson, TOUCH, touchOn, tMode, GSONGS, playG, wakeAudio, setAudioPlace, FG, startFight, fightKey, isFlirt, talkMenu, startTalk, TU, TUT, openTut, GOTH, gothTalk, gothTask, gothTick, gothNext, setCha, legN, LEG, spam, pankSpawn, wcArrow, askNumber, talk3, askDj, atBar, dealStart, talkMenu, wingMenu, choose, askTreat, offerEvery, soc, F3, NET, HOLD, SCO, PAIR, PICE, takeDrink, sip, putDown, pickGlass, throwDrink, startPair, endPair, scoreParts, finalScore, hostRoom, joinRoom, openNet, netTarget, serveDrink, circleDone, mulB, danceHit,
   setJacket, ME, DN, BT, OF, V3, FITS, HAIRS, myP, applyMe, openMaker, doneMaker, randomMe, zen, toggleDance, startBattle, battleKey, updateOffers, openOffer, giveDrink, kuzmaBattle, LANE_KEY, say, camera,
   PANK, NAV, clearWay, navNear, pankSpawn, pankGrab, updateLost, EKIPA2: EKIPA, talkMenu, tapBeat, ownBeat, MUZ, AUDIO, addSongs, playSong, nextSong, toggleMusic, clearSongs, findBeats, beatPhase, askDj,
   F3, EKIPA, withMe, FR, talk3, startBlackout, updateHud2B_: updateHud2B, join, strayOne, usePee, startRest, stopRest, exitNote, ARCH, drawPerson, fromArch, FRAMES, personParams,
