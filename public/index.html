@@ -2818,7 +2818,20 @@ function updateJacket(dt) {
 }
 /* ---------- ples u ritmu i krug ---------- */
 const RH_ = { on: false, meter: 0, start: 0, judged: new Set(), rest: 0, last: 0, textT: 0, hits: 0 };
-function songBeat() { if (PLAY.testBeat !== null) return PLAY.testBeat; const c = AUDIO.ctx; return beatPhase() - (c && c.outputLatency ? c.outputLatency * AUDIO.bpm / 60 : 0); }
+/* sat za ples: ako zvuk stane (poziv, aplikacija u pozadini, pesma se ugasila), strelice idu dalje po satu telefona dok se zvuk ne vrati */
+const BCLK = { raw: null, wall: 0, out: 0, still: 0, fake: false, fixT: 0 };
+function songBeat() {
+  if (PLAY.testBeat !== null) return PLAY.testBeat; const c = AUDIO.ctx, K = BCLK, now = performance.now() / 1000, raw = beatPhase() - (c && c.outputLatency ? c.outputLatency * AUDIO.bpm / 60 : 0);
+  const dw = K.wall ? Math.min(0.25, Math.max(0, now - K.wall)) : 0; K.wall = now; const stuck = !!c && (c.state !== 'running' || (K.raw !== null && raw === K.raw));
+  if (stuck && !document.hidden) K.still += dw; else if (!stuck) K.still = 0;
+  if (K.still > 0.4) { if (!K.fake) { K.fake = true; K.out = K.raw !== null ? K.raw : raw; } K.out += dw * AUDIO.bpm / 60; fixAudio(); }
+  else { if (K.fake) { K.fake = false; DN.resync = true; } K.out = raw; }
+  K.raw = raw; return K.out;
+}
+function fixAudio() {   // probaj da vratiš zvuk i pesmu (najviše jednom u sekundi i po)
+  const c = AUDIO.ctx, now = performance.now(); if (!c || now - BCLK.fixT < 1500) return; BCLK.fixT = now; wakeAudio();
+  if (c.state === 'running' && MUZ.beats && !MUZ.busy && c.currentTime - MUZ.t0 > MUZ.beats[MUZ.beats.length - 1] - 0.5) { if (MUZ.off) builtIn(); else playSong(MUZ.i + 1); }
+}
 function rhythmWindow() { const C = CONFIG.rhythm, k = 1 - NIGHT.drunk / 100 * C.drunkShrink; return { p: C.perfect * k, g: C.good * k }; }
 function rText(t, c) { $('rText').textContent = t; $('rText').style.color = c || '#ffe040'; RH_.textT = 0.7; }
 function circleDone() {
@@ -3465,6 +3478,7 @@ function drawNotes(b, dt) {
 function updateDance(dt, on, b) {
   if (on && !RH_.was) { resetNotes(b); DN.combo = 0; DN.fx = []; DN.word = DN.big = null; start3(); $('rhythm').style.display = 'block'; if (!DN.told) { DN.told = 1; say('Pritisni strelicu kad uđe u svetlu zonu gore. Krug se zatvori = sad!', 6); } }
   if (!on && RH_.was) { $('rhythm').style.display = 'none'; if (PAIR.on) endPair(true); } RH_.was = on; if (!on) return;
+  if (DN.resync) { DN.resync = false; if (!PAIR.on) resetNotes(b); else for (const n of DN.notes) if (!n.done && n.b < b) n.done = true; }
   if (DN.till > b + 40 || DN.till < b - 4 && !PAIR.on) resetNotes(b); fillNotes(b); const g = rhythmWindow().g; for (const n of DN.notes) if (!n.done && n.b < b - g) danceMiss(n); if (DN.notes.length > 60) DN.notes = DN.notes.filter(n => n.b > b - 9); drawNotes(b, dt);
   if (PAIR.on && DN.bar >= PAIR.bars && DN.notes.every(n => n.done)) { PAIR.wait += dt; if (PAIR.wait > 1.2) endPair(false); }
 }
