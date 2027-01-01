@@ -657,6 +657,7 @@ const KST_MAP = {
     { type: 'pillar', x: 33, z: 25.0, s: 1.2, neon: 0x40a0ff },
     { type: 'discoBall', x: 33, z: 21.6, y: 2.55 },
     { type: 'southCounter', x1: 28, x2: 38.6, z: 29.5, d: 0.35 },
+    { type: 'wallLedge', x1: 38.72, z1: 14.3, x2: 39, z2: 28.9 },   // daska za piće duž levog zida, kao oko stubova
     { type: 'speakers' },
     { type: 'ducts' },
     { type: 'clubMurals' },
@@ -1435,6 +1436,12 @@ const PROPS = {
     nm.position.set(x2 + 0.04, 1.6, p.z); scene.add(nm); ANIM.neons.push(nm);
     const nm2 = nm.clone(); nm2.position.set(x1 - 0.04, 1.6, p.z); scene.add(nm2); ANIM.neons.push(nm2);
     solid(x1 - e, z1 - e, x2 + e, z2 + e);
+  },
+  wallLedge(p) {
+    const sh = mat('woodDark'); box(sh, p.x1, 1.08, p.z1, p.x2, 1.13, p.z2, 0.5, false);
+    for (let z = p.z1 + 0.6; z < p.z2; z += 2.2) box(colorMat(0x141416), p.x1 + 0.12, 0.92, z - 0.03, p.x2, 1.08, z + 0.03, 1, false);   // nosači
+    const cm = [0xd9a400, 0x1a7a3a, 0xd01828, 0x2a40d8]; for (let i = 0; i < 7; i++) cyl(colorMat(cm[i % 4]), 0.035, 0.12, p.x1 + 0.13, 1.19, p.z1 + 0.9 + i * 2.05 + (i % 2) * 0.4, 0, 0, 0, 6);
+    solid(p.x1, p.z1, p.x2, p.z2);
   },
   southCounter(p) {
     const z1 = p.z - p.d;
@@ -3085,7 +3092,7 @@ function updateFriends(dt, beat) {
     f.floor = floorAt(f.x, f.z); const da = NIGHT.dancing; f.frame = moved ? (Math.floor(f.t * 5) % 2 ? FRAMES.walkA : FRAMES.walkB) : da ? (Math.floor(beat * 2 + i) % 2 ? FRAMES.danceA : FRAMES.danceB) : FRAMES.idle; f.bob = moved ? Math.abs(Math.sin(f.t * 7)) * 0.03 : 0;
   });
   updateLost(dt, beat); gothTick(dt); crewTick(dt);
-  for (const f of FR()) if (f.st !== 'follow' && f.st !== 'wing' && f.special !== 'duel' && !(f.friend === 'kuzma' && f.st === 'lost')) { f.t += dt; if (f.sit) { f.frame = FRAMES.sit; f.bob = -0.42; } else f.frame = (f.t % 5) < 1.2 ? FRAMES.sip : FRAMES.hold; }
+  for (const f of FR()) if (f.st !== 'follow' && f.st !== 'wing' && f.special !== 'duel' && !((f.friend === 'kuzma' || f.friend === 'zarko') && f.st === 'lost')) { f.t += dt; if (f.sit) { f.frame = FRAMES.sit; f.bob = -0.42; } else f.frame = f.friend === 'zarko' ? FRAMES.idle : (f.t % 5) < 1.2 ? FRAMES.sip : FRAMES.hold; }
   for (const q of [F3.goth, F3.bandGuy]) { q.t += dt; if (q.special !== 'duel') q.frame = q.band ? (Math.floor(q.t * 2) % 3 ? FRAMES.danceB : FRAMES.hold) : FRAMES.idle; }
   if ((F3.npcSay -= dt) <= 0) {   // da ih čuješ kad prođeš blizu
     F3.npcSay = 5 + RR() * 4; if (NIGHT.modal) return; const n = [...FR(), F3.goth, F3.bandGuy].filter(q => Math.hypot(q.x - STATE.x, q.z - STATE.z) < 5); if (!n.length) return; const q = rpick(n), m = F3.friends;
@@ -3609,9 +3616,13 @@ function sip(quiet) {
   if (h.left <= 0) { h.id = null; if (!quiet) say(id === 'zesta' ? 'Pečeee...' : id === 'voda' ? 'Do dna. Telo ti je zahvalno.' : 'Do dna! Ruke su ti slobodne.', 2); } holdHud(); updateStatsHud();
 }
 function glassAt() { return KST_MAP.interactables.find(i => i.action === 'glass'); }
+/* daske za piće: oko stubova, duž levog zida i pult u dnu sale */
+const LEDGES = [[32.28, 17.48, 33.72, 18.92, 1.13], [32.28, 24.28, 33.72, 25.72, 1.13], [38.82, 14.4, 38.9, 28.8, 1.13], [28.1, 29.2, 38.5, 29.3, 1.1]];
+function ledgeNear(px, pz) { let b = null; for (const L of LEDGES) { const x = Math.max(L[0], Math.min(L[2], px)), z = Math.max(L[1], Math.min(L[3], pz)), d = Math.hypot(x - px, z - pz); if (d < 1.1 && (!b || d < b.d)) b = { x, z, y: L[4], d }; } return b; }
 function putDown() {
   const h = HOLD; if (!h.id) return; if (h.down) { say('Već si ostavio jedno piće negde. Ovo popij ili baci.', 3); return; } let x = STATE.x - Math.sin(STATE.yaw) * 0.55, z = STATE.z - Math.cos(STATE.yaw) * 0.55; if (!roomAt(x, z) || overlapsAny({ x, z }, 0.08, STATE.floor, 0.2) || Math.abs(floorAt(x, z) - STATE.floor) > 0.42) { x = STATE.x; z = STATE.z; }
-  const fl = floorAt(x, z), it = glassAt(); h.down = { id: h.id, left: h.left, max: h.max, first: h.first, x, z, t: 0 }; h.mDown.material.map = cupTex(h.id, h.left / h.max); h.mDown.material.needsUpdate = true; h.mDown.position.set(x, fl + 0.13, z); h.mDown.visible = true; it.x = x; it.z = z; it.y = fl + 1.4; h.id = null; holdHud(); STATE.reachR = 1; say('Spustio si piće. Ne ostavljaj ga dugo, ljudi su žedni.', 3);
+  const lg = STATE.floor < 0.1 ? ledgeNear(STATE.x, STATE.z) : null; if (lg) { x = lg.x; z = lg.z; }
+  const fl = floorAt(x, z), it = glassAt(); h.down = { id: h.id, left: h.left, max: h.max, first: h.first, x, z, t: 0 }; h.mDown.material.map = cupTex(h.id, h.left / h.max); h.mDown.material.needsUpdate = true; h.mDown.position.set(x, (lg ? lg.y : fl) + 0.13, z); h.mDown.visible = true; it.x = x; it.z = z; it.y = fl + 1.4; h.id = null; holdHud(); STATE.reachR = 1; say(lg ? 'Spustio si piće na dasku. Ne ostavljaj ga dugo, ljudi su žedni.' : 'Spustio si piće. Ne ostavljaj ga dugo, ljudi su žedni.', 3);
 }
 function clearDown() { const it = glassAt(); HOLD.down = null; HOLD.mDown.visible = false; it.x = it.z = -90; }
 function pickGlass() { const d = HOLD.down; if (!d) return; if (HOLD.id) { say('Ruka ti je već puna.', 2); return; } if (d.gone) { clearDown(); say('Neko ti je popio piće. Ostavio je čašu, pristojno.', 4); addFun(-2); return; } Object.assign(HOLD, { id: d.id, left: d.left, max: d.max, first: d.first }); clearDown(); holdHud(); STATE.reachR = 1.2; }
@@ -3911,7 +3922,7 @@ const TUT = [
   { i: 'ples', h: 'PLES', t: ['Na podijumu ili bini pritisni [F].', 'Pritisni strelicu kad uđe u svetlu zonu gore. Bez promašaja niz raste: x2, x3, x4.', 'Kad napuniš traku, ekipa pravi krug oko tebe. Ne lupaj sve strelice odjednom, to se kažnjava.'] },
   { i: 'sutka', h: 'ŠUTKA', t: ['Na podijumu priđi nekome i pritisni [G].', 'Izmakni se na stranu koju pokazuje strelica, pa ga gurni sa [SPACE] dok je otvoren. Posle tri dobra izmicanja imaš juriš na [W].', 'Kad padne, digni ga sa [E]. To je pravilo šutke i diže harizmu. Van podijuma dobijaš opomenu.'] },
   { i: 'pice', h: 'PIĆE I TELO', t: ['Piće nosiš u ruci: [Q] gutljaj, [V] spusti, [X] baci.', 'Prati trake gore levo. Kad ti se piški, strelica vodi do WC-a. Kad ti se spava, pomaže „Struja” sa šanka ili radijator u hodniku.', 'Previše pića donosi rupu u filmu i gubiš vreme, pare i drugare.'] },
-  { i: 'drugari', h: 'DRUGARI', t: ['Niko ne ide kući tek tako, svako ima uslov.', 'PAVLE: ispuni tri želje gotičarke. MILAN: nađi mu devojku koja će mu dati broj. KUZMA: postani Legenda i nadigraj ga.', 'Ne znaš gde su? Pitaj ljude. Kod šanka je Alex: kad joj daš ono što žicka, nabaviće ti piće za džabe.', 'Na početku biraš troje od šestoro. ALEX: donesi joj 2 pića koja si dobio džabe. MARTIN: pobedi ga u šutki. ŽARKO: dođi trezan i raspoložen, pa sa njim probaj two man action.'] },
+  { i: 'drugari', h: 'DRUGARI', t: ['Niko ne ide kući tek tako, svako ima uslov.', 'PAVLE: ispuni tri želje gotičarke. MILAN: nađi mu devojku koja će mu dati broj. KUZMA: postani Legenda i nadigraj ga.', 'Ne znaš gde su? Pitaj ljude. Kod šanka je Alex: kad joj daš ono što žicka, nabaviće ti piće za džabe.', 'Na početku biraš troje od šestoro. ALEX: donesi joj 2 pića koja si dobio džabe. MARTIN: pobedi ga dva puta u šutki, druga runda je teža. ŽARKO: dođi trezan i raspoložen, pa sa njim probaj two man action.'] },
   { i: 'fajront', h: 'FAJRONT', t: ['U 04:00 dolaze gaseri i jure tvoje patike.', 'Imaš minut i po do 27-ice. Uzmi jaknu i trči na [SHIFT] nazad do ulaza.', 'Ako te stignu, otrgni se: [SPACE] kad je bela crta u zelenom.'] },
   { i: 'ekipa', h: 'SA EKIPOM', t: ['Igraj sa drugarima, do 8 igrača.', 'Klikni „Igraj sa ekipom”, napravi sobu i pošalji im link ili kod.', 'Imate iste misije i zajedničku rang listu na [TAB]. Možete da se častite, nazdravite i igrate u paru.'] },
 ];
@@ -4108,19 +4119,21 @@ const CREW_OLD = {
 };
 const CREW = {
   alex: { ime: 'Aleksandra', kratko: 'Alex', koga: 'Aleksandru', opis: 'Voli da se žicka.', uslov: 'Donesi joj 2 pića koja si dobio za džabe.', spot: [29.35, 15.05], where: 'kod šanka, gleda ko časti',
-    P: { arch: 'alex', g: 'f', skin: '#efc6a4', hair: '#b4642c', hs: 'wavy', out: 'leather', top: '#16161a', in: '#eee4cf', print: null, bot: 'jeans', pants: '#1c2840', plaid: false, boots: false, shoes: '#1a1a1e', glasses: false, frames: null, beard: false, belly: false, lips: '#a8464c', acc: ['choker', 'necklace'], wide: 0, cup: '#d9a400', eye: '#3a2a1a' } },
-  martin: { ime: 'Martin', kratko: 'Martin', koga: 'Martina', opis: 'Živi za šutku.', uslov: 'Izazovi ga na šutku na podijumu i pobedi.', spot: [32.2, 26.8], where: 'na podijumu, traži šutku',
+    P: { arch: 'alex', g: 'f', skin: '#efc6a4', hair: '#b4642c', hs: 'wavy', out: 'leather', top: '#16161a', in: '#eee4cf', print: null, bot: 'jeans', pants: '#1c2840', plaid: false, boots: false, shoes: '#1a1a1e', glasses: false, frames: null, beard: false, belly: false, lips: '#a8464c', acc: ['choker', 'necklace'], wide: 0, cup: '#d9a400', eye: '#3e8a4c' } },
+  martin: { ime: 'Martin', kratko: 'Martin', koga: 'Martina', opis: 'Živi za šutku.', uslov: 'Pobedi ga dva puta u šutki. Druga runda je teža.', spot: [32.2, 26.8], where: 'na podijumu, traži šutku',
     P: { arch: 'metalac', g: 'm', skin: '#f4d0b6', hair: '#7a5c40', hs: 'shaved', jaw: true, out: 'tee', top: '#151518', in: '#d8d8d8', print: null, logo: 'pantera', bot: 'jeans', pants: '#2a3450', plaid: false, boots: false, shoes: '#1a1a1e', glasses: false, frames: null, beard: false, belly: false, lips: '#c04858', acc: [], wide: 1, cup: '#d9a400', eye: '#5a6a78', smile: true } },
-  zarko: { ime: 'Žarko', kratko: 'Žarko', koga: 'Žarka', opis: 'Ne pije kad izlazi.', uslov: 'Dođi do njega trezan i raspoložen. Posle: two man action.', spot: [52.6, 6.8], where: 'na kraju hodnika, pred baštom',
-    P: { arch: 'drugar', g: 'm', skin: '#f1c8a8', hair: '#8a5a30', hs: 'mop', out: 'tee', top: '#15151c', in: '#d8d8d8', print: null, bot: 'jeans', pants: '#4a4e58', plaid: false, boots: false, shoes: '#f0f0f0', glasses: false, frames: null, beard: false, belly: false, lips: '#c04858', acc: [], wide: 0, cup: '#d9a400', eye: '#5a7a60', smile: true } },
+  zarko: { ime: 'Žarko', kratko: 'Žarko', koga: 'Žarka', opis: 'Ne pije kad izlazi.', uslov: 'Dođi do njega trezan i raspoložen. Posle: two man action.', spot: [31.5, 21.6], where: 'na podijumu, igra',
+    P: { arch: 'drugar', g: 'm', skin: '#f1c8a8', hair: '#8a5a30', hs: 'mop', out: 'tee', top: '#15151c', in: '#d8d8d8', print: null, bot: 'jeans', pants: '#4a4e58', plaid: false, boots: false, shoes: '#f0f0f0', glasses: false, frames: null, beard: false, belly: false, lips: '#c04858', acc: [], wide: 0, cup: '#8ad0f0', eye: '#5a7a60', smile: true } },
 };
 const CREW_T = {
   alexHi: ['Ćao, ljubavi! Jel me časti neko? Ne ti. Neko.', 'Ja ne plaćam piće. Principijelno.', 'Ajde nađi nekog da te časti, pa podeli sa mnom.'],
   alexJos: ['To! Još jedno i tvoja sam ekipa do jutra.', 'Vidiš da umeš! Još jedno.'], alexOk: ['Dve žice! E sad idemo. Šta čekaš?', 'Pošten si. Vodi me, večeras si moj sponzor.'],
   martinHi: ['Ajde bre, nek neko krene šutku! Ti? Ti i ja?', 'Ovo je pesma za šutku. Jesi za?', 'Čekam protivnika od pola dvanaest.'],
-  martinOk: ['E TO JE ŠUTKA! Idem gde i ti.', 'Svaka čast, brate. Sad smo ekipa.'], martinNo: ['Ajde, skupi se pa dođi opet.', 'Slabo, slabo! Još jednom, kad dođeš do daha.'],
+  martinOk: ['E TO JE ŠUTKA! Idem gde i ti.', 'Svaka čast, brate. Sad smo ekipa.'], martinPrva: ['Dobro, to je bila sreća. Druga runda, ali sad ozbiljno!', 'Ajde, zagrejao sam se. Sad ide prava šutka!'], martinRev: ['Prva je bila zagrevanje. Sad vidi šta je šutka.', 'Revanš! Ovaj put ne štedim.'], martinNo: ['Ajde, skupi se pa dođi opet.', 'Slabo, slabo! Još jednom, kad dođeš do daha.'],
   zarkoHi: ['Ajmo, ti si kako treba. Trezan i raspoložen, to je moja ekipa.', 'E tu si! Vidim da se lepo provodiš.'], zarkoPijan: ['Brate, razbio si se. Popij vodu pa se vrati.', 'Pijan si, a ja ne pijem. Prvo voda, pa pričamo.'],
   zarkoSmor: ['Trezan si, ali smoran. Idi malo igraj, pa dođi raspoložen.', 'Fali ti energije. Podijum, pa nazad kod mene.'], zarkoOk: ['Ajmo! Trezni, a najluđi u klubu.', 'To je to. Sad možemo i two man action.'],
+  zarkoZeza: ['Ajde bre, ovo je pesma! Skači!', 'Jel vidiš onog kod šanka? Igra kao da plaća struju.', 'Voda, a ja najluđi na podijumu. Nauka to ne zna da objasni.', 'Ko poslednji stigne na podijum, časti vodu!', 'Brate, ti igraš ko Dino Dvornik. Skoro.'],
+  zarkoZezaOdg: ['Hahaha, lud si!', 'Ajmooo!', 'Ovaj je najbolji lik ovde.', 'Stvarno ne piješ? Svaka čast!', 'Ajde, još jednu!'],
   zarkoOde: 'Žarko: „Brate, razbio si se. Čekam te pred baštom kad se središ.”', zarkoVoda: ['Prvo voda. Pa pričamo.', 'Još si pijan. Čekam.'],
   twoYes: ['Hahaha, vi ste ludi. Dobro, sedite sa nama!', 'Ok, ovo je bilo simpatično. Kako se zovete?'], twoYes2: ['Drugarica kaže da može. I ja kažem da može.', 'Vas dvoje ste smešniji od cele ove žurke.'],
   twoNo: ['Hahaha, ne. Ali svaka čast na timskom radu.', 'Ne, hvala. Ali lepo ste se uvežbali.'],
@@ -4187,9 +4200,10 @@ function crewTalk(p) {
     return pan3(p, 'ALEKSANDRA VOLI DA SE ŽICKA', '„' + (n ? 'Još ' + (need - n) + ' i idem gde i ti.' : rpick(T.alexHi)) + '”', rows);
   }
   if (id === 'martin') {
-    p.todo = 'izazovi ga na šutku'; updateHud2B();
-    return pan3(p, 'MARTIN HOĆE ŠUTKU', '„' + rpick(T.martinHi) + '”', [
-      { x: 'Ajmo šutka, ti i ja!', go: () => { endTalk(); if ((F3.martinWait || 0) > NIGHT.t) { bubble(p, 'Čekaj, da dođeš do daha.', 3); return; } if (!onFloor()) { bubble(p, 'Ne ovde, bre! Na podijum.', 3); return; } bubble(p, 'AJDEEE!', 2); startDuel(p, 'pogo'); PLAY.duel.friendly = true; } },
+    const r = F3.martinWins || 0; p.todo = r ? 'pobedi ga još jednom, sad je teže (1/2)' : 'pobedi ga dva puta u šutki (0/2)'; updateHud2B();
+    return pan3(p, r ? 'MARTIN HOĆE REVANŠ (1/2)' : 'MARTIN HOĆE ŠUTKU (0/2)', '„' + (r ? rpick(T.martinRev) : rpick(T.martinHi)) + '”', [
+      { x: r ? 'Ajde druga runda!' : 'Ajmo šutka, ti i ja!', go: () => { endTalk(); if ((F3.martinWait || 0) > NIGHT.t) { bubble(p, 'Čekaj, da dođeš do daha.', 3); return; } if (!onFloor()) { bubble(p, 'Ne ovde, bre! Na podijum.', 3); return; } bubble(p, r ? 'SAD OZBILJNO!' : 'AJDEEE!', 2); startDuel(p, 'pogo'); PLAY.duel.friendly = true;
+        if (r && FG.on) { FG.lv = Math.min(6, FG.lv + 3); FG.op = FG.opM = Math.round(FG.opM * 1.4); FG.save = 0; FG.T = Object.assign({}, FG.T, { varka: FG.T.varka + 0.25, juris: FG.T.juris + 0.1, brz: FG.T.brz - 0.15, dmg: FG.T.dmg + 4, ime: 'MARTIN, DRUGA RUNDA: sad ne štedi' }); $('fTitle').textContent = 'ŠUTKA! ' + FG.T.ime; } } },
       { x: 'Samo da se zagrejem', go: endTalk }]);
   }
   const sober = NIGHT.drunk < CONFIG.drunk.low, vibe = NIGHT.fun >= CREW_NEED.zarkoFun; p.todo = 'dođi trezan i raspoložen'; updateHud2B();
@@ -4198,14 +4212,28 @@ function crewTalk(p) {
   return pan3(p, 'ŽARKO NE PIJE KAD IZLAZI', '„' + rpick(sober ? (vibe ? T.zarkoHi : T.zarkoSmor) : T.zarkoPijan) + '”', rows);
 }
 function martinEnd(D, win) {
-  const p = D.p; p.special = null; if (win) { PLAY.pogo++; addCha(CONFIG.charisma.pogoWin); checkGoal(); join('martin', rpick(CREW_T.martinOk)); }
+  const p = D.p; p.special = null; if (win) { PLAY.pogo++; addCha(CONFIG.charisma.pogoWin); checkGoal(); F3.martinWins = (F3.martinWins || 0) + 1; if (F3.martinWins >= 2) join('martin', rpick(CREW_T.martinOk)); else { F3.martinWait = NIGHT.t + 6; p.todo = 'pobedi ga još jednom, sad je teže (1/2)'; updateHud2B(); bubble(p, rpick(CREW_T.martinPrva), 4); say('Dobio si prvu rundu! Martin hoće revanš, i biće teži.', 4.5); } }
   else { F3.martinWait = NIGHT.t + 12; NIGHT.energy = clampStat(NIGHT.energy - 5); addFun(-2); bubble(p, rpick(CREW_T.martinNo), 3.5); }
 }
 function crewTick(dt) {   // Žarko ne ostaje sa nekim ko se razbio; Martin se bije na tvom podijumu
-  const z = F3.friends.zarko; if (z && z.st === 'follow' && NIGHT.drunk >= CONFIG.drunk.high && !NIGHT.modal && !NIGHT.closing) { z.st = 'stray'; z.x = CREW.zarko.spot[0]; z.z = CREW.zarko.spot[1]; z.floor = floorAt(z.x, z.z); z.where = CREW.zarko.where; say(CREW_T.zarkoOde, 5); updateHud2B(); }
+  const z = F3.friends.zarko; if (z && z.st === 'follow' && NIGHT.drunk >= CONFIG.drunk.high && !NIGHT.modal && !NIGHT.closing) { z.st = 'stray'; z.x = 52.6; z.z = 6.8; z.floor = floorAt(z.x, z.z); z.where = 'na kraju hodnika, pred baštom'; say(CREW_T.zarkoOde, 5); updateHud2B(); }
+  if (z && z.st === 'lost' && !z.special && !NET.live) zarkoWander(z, dt);
   const g = FG.on && FG.p && FG.p.crew ? FG.p : null; if (!g) return; g.t += dt;
   const walkTo = (tx, tz, sp, stop) => { const dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz); if (d < stop) return true; const st = Math.min(d, sp * dt), q = { x: g.x + dx / d * st, z: g.z + dz / d * st }; collide(q, g.r, g.floor, 0.42); g.x = q.x; g.z = q.z; g.floor = floorAt(g.x, g.z); return false; };
   g.frame = fightPose(g, walkTo); g.bob = 0;
+}
+/* Žarko ne stoji u ćošku: igra po podijumu, šeta i zeza se sa ljudima, sa vodom u ruci */
+const ZARKO_SPOTS = [[31.5, 21.6, 'na podijumu, igra'], [35.4, 24.6, 'na podijumu, zeza se sa ljudima'], [33.4, 27.6, 'u dnu podijuma, igra'], [30.3, 25.4, 'na podijumu kod bine'], [36.6, 20.6, 'u klubu, priča sa ljudima']];
+function zarkoWander(z, dt) {
+  z.t += dt; const W = z.wz || (z.wz = { t: 6 + RR() * 6, go: null, talk: 3, stuck: 0 }), beat = songBeat();
+  if (W.go) {
+    const dx = W.go[0] - z.x, dz = W.go[1] - z.z, d = Math.hypot(dx, dz);
+    if (d > 0.12 && (W.stuck += dt) < 9) { const st = Math.min(d, 1.5 * dt), q = { x: z.x + dx / d * st, z: z.z + dz / d * st }; collide(q, z.r, z.floor, 0.05); z.x = q.x; z.z = q.z; z.floor = floorAt(z.x, z.z); z.frame = Math.floor(z.t * 6) % 2 ? FRAMES.walkA : FRAMES.walkB; z.bob = 0; return; }
+    z.where = W.go[2]; W.go = null; W.t = 8 + RR() * 10; if (z.hinted) updateHud2B();
+  }
+  if ((W.t -= dt) <= 0) { W.t = 2; if (Math.hypot(z.x - STATE.x, z.z - STATE.z) > 2.5 && !NIGHT.modal) { const s = ZARKO_SPOTS.filter(q => Math.hypot(q[0] - z.x, q[1] - z.z) > 1.5); if (s.length) { W.go = rpick(s); W.stuck = 0; return; } } }
+  z.frame = Math.floor(beat * 2) % 2 ? FRAMES.danceA : FRAMES.danceB; z.bob = Math.abs(Math.sin(beat * Math.PI)) * 0.09;
+  if ((W.talk -= dt) <= 0) { W.talk = 7 + RR() * 7; const g = GUESTS.find(q => !q.special && Math.hypot(q.x - z.x, q.z - z.z) < 2.4); if (g && !NIGHT.modal && Math.hypot(z.x - STATE.x, z.z - STATE.z) < 9) { bubble(z, rpick(CREW_T.zarkoZeza), 2.8); setTimeout(() => { if (!NIGHT.ended && !g.gone) bubble(g, rpick(CREW_T.zarkoZezaOdg), 2.5); }, 1600); } }
 }
 /* Žarko i ti: two man action. Dve drugarice se ne muvaju same, a treba da si bar faca */
 function duoOf(p) { return p && p.P && GUESTS.find(g => g !== p && !g.special && !g.staff && g.P && g.P.g === p.P.g && Math.abs(g.floor - p.floor) < 0.42 && Math.hypot(g.x - p.x, g.z - p.z) < 1.8); }
