@@ -27,9 +27,32 @@
   #prompt { position: fixed; left: 0; right: 0; top: 58%; text-align: center; font-size: 20px; color: #ffe040; display: none; pointer-events: none; }
   #msg { text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000 !important; position: fixed; left: 10%; right: 10%; bottom: 8%; text-align: center; font-size: 20px; opacity: 0; transition: opacity .4s; pointer-events: none; }
   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(8,6,20,.78); }
-  #title { background: radial-gradient(circle at 50% 40%, #2b1f6e 0%, #0a0818 70%); cursor: pointer; }
-  #title h1 { font-size: clamp(40px, 9vw, 96px); margin: 0; color: #ffd21a; text-shadow: 5px 5px 0 #d0202a, 9px 9px 0 #000; transform: skew(-8deg); }
-  #title h2 { margin: 6px 0 30px; color: #ff8a1a; font-size: 22px; }
+  #title { background: #07050f; cursor: pointer; justify-content: flex-start; padding-top: 4vh; box-sizing: border-box; overflow: hidden; }
+  #tiBg { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; z-index: 0; }
+  #title > :not(#tiBg) { position: relative; z-index: 1; }
+  #tiSign { text-align: center; line-height: .86; transform: rotate(-4deg); margin: 0 0 1.5vh; pointer-events: none; }
+  #tiSign .t1 { display: block; font-size: clamp(24px, 4.6vw, 52px); color: #fff0fa; letter-spacing: .35em; padding-left: .35em; text-shadow: 0 0 3px #fff, 0 0 10px #ff3aa8, 0 0 24px #ff3aa8, 0 0 46px #ff3aa8; animation: neonA 5s infinite; }
+  #tiSign .t2 { display: block; font-size: clamp(76px, 16vw, 180px); color: #eaffff; letter-spacing: .08em; text-shadow: 0 0 4px #fff, 0 0 14px #22e0ff, 0 0 34px #22e0ff, 0 0 70px #1a90ff; }
+  #tiSign .t2 i { font-style: normal; animation: neonB 3.7s infinite; }
+  @keyframes neonA { 0%, 17%, 21%, 63%, 100% { opacity: 1; } 19%, 64% { opacity: .3; } }
+  @keyframes neonB { 0%, 38%, 41%, 45%, 100% { opacity: 1; } 39%, 43% { opacity: .15; text-shadow: none; } }
+  #tiTag { font-size: clamp(14px, 1.8vw, 19px); color: #ffd21a; background: rgba(0,0,0,.6); padding: 4px 14px; margin: 0 0 2vh; pointer-events: none; }
+  #tiGo { font-size: clamp(22px, 2.8vw, 30px); padding: 14px 38px; min-width: 0; background: #ff3aa8; color: #fff; box-shadow: 5px 5px 0 #22e0ff, 0 0 26px rgba(255,58,168,.55); text-shadow: 2px 2px 0 #7a0a48; animation: tiPulse .96s ease-in-out infinite; }
+  #tiGo:hover { background: #ff6ac0; }
+  @keyframes tiPulse { 50% { transform: scale(1.06); } }
+  #tiRow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  #tiRow .btn { min-width: 0; font-size: 16px; padding: 8px 14px; margin: 0; background: rgba(16,10,34,.85); color: #ffd21a; box-shadow: 3px 3px 0 #000; border: 2px solid #ffd21a; }
+  #tiRow .btn:hover { background: #2a1f50; }
+  #crew { display: none; background: radial-gradient(circle at 50% 40%, #3a1a5e 0%, #0a0818 70%); z-index: 6; padding: 14px; box-sizing: border-box; overflow: auto; justify-content: safe center; }
+  #crew h1 { font-size: clamp(28px, 5vw, 54px); margin: 0 0 4px; color: #ffd21a; text-shadow: 4px 4px 0 #d0202a; }
+  #crew > .small { font-size: 16px; color: #c8c0e0; margin-bottom: 14px; text-align: center; }
+  #crCards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .crCard { width: 210px; background: rgba(0,0,0,.45); border: 3px solid #4a3a7a; padding: 10px 12px 12px; cursor: pointer; text-align: center; box-sizing: border-box; transition: transform .12s; }
+  .crCard:hover { transform: translateY(-3px); } .crCard.on { border-color: #ffd21a; box-shadow: 5px 5px 0 #d0202a; background: rgba(60,30,90,.6); } .crCard.off { cursor: default; opacity: .55; }
+  .crCard canvas { width: 96px; height: 192px; image-rendering: pixelated; display: block; margin: 0 auto 6px; } .crCard.on canvas { filter: drop-shadow(0 0 8px rgba(255,210,26,.5)); } .crCard:not(.on) canvas { filter: grayscale(.7) brightness(.7); }
+  .crCard b { display: block; font-size: 20px; color: #ffd21a; } .crCard i { display: block; font-size: 15px; color: #ff9ad0; margin: 3px 0 6px; } .crCard p { font-size: 15px; line-height: 1.35; margin: 0 0 8px; color: #f4f0e0; min-height: 40px; }
+  .crTag { font-size: 14px; color: #7a7096; } .crCard.on .crTag { color: #7cff6a; }
+  #crBtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; } #crBtns .btn { min-width: 0; }
   .keys { font-size: 17px; line-height: 1.8; text-align: left; background: rgba(0,0,0,.35); padding: 12px 22px; border: 2px solid #ffd21a; }
   .blink { margin-top: 28px; font-size: 22px; animation: bl 1s steps(2) infinite; }
   @keyframes bl { 50% { opacity: 0; } }
@@ -138,7 +161,7 @@
   #instHow { display: none; font-size: 15px; color: #ffd21a; margin-top: 8px; max-width: 520px; }
   body.touch #hint, body.touch #freeHint, body.touch #lockHint, body.touch .dHelp, body.touch #fBot .small, body.touch #cupInfo { display: none !important; } body.touch #sleepy { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0,0,0,.25); } body.touch .screen, body.touch .panel { touch-action: pan-y; }
   body.touch #hud { left: calc(10px + env(safe-area-inset-left)); max-width: 46vw; } body.touch #skor, body.touch #place { right: calc(12px + env(safe-area-inset-right)); } body.touch #rhythm { right: calc(208px + env(safe-area-inset-right)); bottom: 2%; width: 44vh; } body.touch #dMove { font-size: 12px; min-height: 16px; } body.touch #dMul { font-size: 22px; line-height: 24px; } body.touch #rText:empty { display: none; }
-  @media (max-height: 560px) { body.touch .screen { zoom: .62; } body.touch #hud, body.touch #skor, body.touch #place, body.touch #pops { zoom: .68; } body.touch #talk, body.touch #bar, body.touch #confirm, body.touch #board { zoom: .8; } body.touch #battle, body.touch #duel, body.touch #fBot, body.touch #fTop { zoom: .72; } body.touch #need { font-size: 16px; top: 15%; } body.touch #msg { font-size: 15px; bottom: 6%; left: 27%; right: 27%; } body.touch #msg.up { left: 24%; right: 40%; } body.touch #prompt { font-size: 16px; } body.touch #fCue { zoom: .75; } body.touch .bub { font-size: 12px; } }
+  @media (max-height: 560px) { body.touch .screen { zoom: .62; } body.touch #crew { zoom: .55; } body.touch #hud, body.touch #skor, body.touch #place, body.touch #pops { zoom: .68; } body.touch #talk, body.touch #bar, body.touch #confirm, body.touch #board { zoom: .8; } body.touch #battle, body.touch #duel, body.touch #fBot, body.touch #fTop { zoom: .72; } body.touch #need { font-size: 16px; top: 15%; } body.touch #msg { font-size: 15px; bottom: 6%; left: 27%; right: 27%; } body.touch #msg.up { left: 24%; right: 40%; } body.touch #prompt { font-size: 16px; } body.touch #fCue { zoom: .75; } body.touch .bub { font-size: 12px; } }
   #barClose { cursor: pointer; } body.touch #barClose { display: inline-block; margin-top: 6px; padding: 9px 26px; border: 2px solid #ffd21a; color: #ffd21a; font-size: 15px; } body.touch #msg.up { left: 25%; right: 50%; }
   body.touch .screen .keys, body.touch #nights > .small, body.touch .muzInfo { display: none; } @media (max-height: 560px) { body.touch #nights { zoom: .6; } }
   @media (max-height: 560px) { body.touch #talk { max-height: 118vh; overflow-y: auto; } body.touch #talk .row { padding-top: 4px; padding-bottom: 4px; } }
@@ -225,6 +248,7 @@
 <div id="fight" class="px"><div id="fTop"><div class="fb"><span>TI</span><i><b id="fMe"></b></i></div><div id="fTitle"></div><div class="fb r"><span>ON/ONA</span><i><b id="fOp"></b></i></div></div><div id="fCue"><div id="fRing"></div><div id="fArrow"></div></div><div id="fBig"></div><div id="fBot"><div id="fHelp"></div><div id="fRage"></div><div class="small">Strelice ili A S D: izmakni · SPACE ili klik: gurni · ↑ ili W: juriš</div></div></div>
 <div id="duel" class="px"><h3 id="dTitle"></h3><div id="dBar"><div id="dZone"></div><div id="dCur"></div></div><div id="dScore"></div><div class="small">[SPACE] ili klik kad je bela crta u zelenom</div></div>
 <div id="talk" class="panel px"><h3 id="tHead"></h3><div id="tText"></div><div id="tRows"></div><div class="small" id="tFoot"></div></div>
+<div id="crew" class="screen px"><h1>S KIM IDEŠ?</h1><div class="small">Klikni ko ide s tobom. Svako te u KST-u čeka sa svojim uslovom.</div><div id="crCards"></div><div id="crBtns"><button class="btn" id="crBack">◀ LIK</button><button class="btn" id="crGo">IDEMO ▶</button></div></div>
 <div id="nights" class="screen px">
   <h1>KAKVO VEČE HOĆEŠ?</h1>
   <div id="nCards">
@@ -247,15 +271,12 @@
 <div id="tut" class="screen px"><h1 id="tutH"></h1><div id="tutBox"><img id="tutImg" alt=""><div id="tutTxt"></div></div><div id="tutDots"></div><div id="tutBtns"><button class="btn" id="tutPrev">◀ NAZAD</button><button class="btn" id="tutNext">DALJE ▶</button><button class="btn" id="tutSkip">PRESKOČI</button></div></div>
 <input type="file" id="songFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" multiple style="display:none"><div id="song" class="px"></div><div id="danger"></div>
 <div id="title" class="screen px">
-  <h1>PREŽIVI KST</h1>
-  <h2>JEDNA NOĆ U KST-U</h2>
-  <p id="intro">Petak, 23:00. Imaš 1500 dinara, telefon na 3% i jedan cilj:<br>preživi do jutra i uhvati prvu 27-icu za Mirijevo.<br>Tri drugara su ti se izgubila u klubu. Nađi ih.<br>Pazi na energiju, na jaknu i na to šta pričaš ljudima.</p>
+  <canvas id="tiBg" width="400" height="225"></canvas>
+  <div id="tiSign"><span class="t1">PREŽIVI</span><span class="t2">K<i>S</i>T</span></div>
+  <div id="tiTag">Petak, 23:00. Izdrži do prve 27-ice.</div>
+  <button class="btn" id="tiGo"><span id="clickTxt">UĐI U KST ▶</span></button>
   <div id="legLine"></div>
-  <div class="blink" id="clickTxt">KLIKNI ZA POČETAK</div>
-  <button class="btn tutOpen" id="tutBtn0">? KAKO SE IGRA</button>
-  <button class="btn trOpen">🏆 TROFEJI <span class="trCnt"></span></button>
-  <button class="btn rgOpen">👑 RANG LISTA</button>
-  <button class="btn" id="instBtn" style="display:none">INSTALIRAJ IGRU</button>
+  <div id="tiRow"><button class="btn tutOpen" id="tutBtn0">? KAKO SE IGRA</button><button class="btn trOpen">🏆 <span class="trCnt"></span></button><button class="btn rgOpen">👑 RANG</button><button class="btn" id="instBtn" style="display:none">INSTALIRAJ</button></div>
   <div id="instHow">Na iPhone-u: dodirni Podeli (kvadrat sa strelicom), pa „Dodaj na početni ekran”.</div>
 </div>
 <div id="pause" class="screen px">
@@ -1879,6 +1900,7 @@ function drawPerson(g, ox, P, pose) {
     if (o === 'puffer') { for (let y = 5; y < H; y += 6) { const w = wAt(y / H) + 1; R(cx - w, top + y, w * 2, 1, TD); } R(cx - 1, top, 2, H, '#5a2a08'); R(cx - 6, top - 2, 12, 4, TD); slice(0.42, 0.52, '#f4f4f4', 1); }
     if (P.badge) { R(cx + 1, top + 8, 6, 7, P.badge[0]); R(cx + 2, top + 10, 4, 5, P.badge[1]); R(cx + 3, top + 9, 2, 2, '#3a2418'); }
     if (P.print) { const q = P.print; R(cx - 5, top + 7, 10, 1, q); R(cx - 6, top + 9, 2, 3, q); R(cx + 4, top + 9, 2, 3, q); R(cx - 3, top + 9, 6, 5, q); R(cx - 2, top + 10, 1, 2, T); R(cx + 1, top + 10, 1, 2, T); R(cx - 4, top + 15, 8, 1, q); }
+    if (P.logo === 'pantera') { R(cx - 6, top + 5, 12, 2, '#f0c828'); R(cx - 6, top + 7, 12, 1, '#e8601c'); R(cx - 4, top + 9, 8, 9, '#2aa8a0'); R(cx - 3, top + 9, 6, 2, '#1c2c44'); R(cx - 2, top + 12, 1, 1, '#ff2a40'); R(cx + 1, top + 12, 1, 1, '#ff2a40'); R(cx - 5, top + 15, 3, 4, '#d02a50'); R(cx + 2, top + 15, 3, 4, '#d02a50'); }   // Martinova Pantera majica
     sleeve = ['hoodie', 'stripes', 'puffer', 'trenerka'].includes(o) ? 'long' : 'short';
   }
   if (F && o !== 'hoodie') { const c = 'rgba(0,0,0,0.16)'; R(cx - 6, top + 10, 5, 1, c); R(cx + 1, top + 10, 5, 1, c); }   // blaga senka
@@ -2101,7 +2123,7 @@ function makeHand(mirror) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.5, depthTest: false }));
   HUD.scene.add(m); return { mesh: m, canvas: c, tex: t, mirror };
 }
-function initHands() { HUD.left = makeHand(true); HUD.right = makeHand(false); initMaker(); initHold(); applyMe(); }
+function initHands() { HUD.left = makeHand(true); HUD.right = makeHand(false); initMaker(); initCrew(); initHold(); applyMe(); }
 function handSleeves(on) { HAND_JACKET = on; for (const h of [HUD.left, HUD.right]) { const g = h.canvas.getContext('2d'); g.clearRect(0, 0, 64, 64); drawHand(g, h.mirror, h === HUD.left && HAND_STAMP); h.tex.needsUpdate = true; } }
 function setStamp(on) { HAND_STAMP = on; const h = HUD.left, g = h.canvas.getContext('2d'); g.clearRect(0, 0, 64, 64); drawHand(g, true, on); h.tex.needsUpdate = true; }
 function layoutHands(W, H, bobX, bobY, reach, tint) {
@@ -2349,7 +2371,7 @@ function washFace() { heatDown(35);
   NIGHT.washCd = CONFIG.drunk.washCooldown; NIGHT.drunk = clampStat(NIGHT.drunk - CONFIG.drunk.washDrop); updateStatsHud();
   say(NIGHT.drunk > CONFIG.drunk.low ? 'Umio si se hladnom vodom. Malo bolje.' : 'Umio si se. Osvežavajuće.');
 }
-function askExit() { if (NIGHT.closing && withMe().length === 3 && PLAY.jacket === 'on') { endNight(exitKind()); return; } $('exitNote').textContent = exitNote(); NIGHT.modal = 'confirm'; $('confirm').style.display = 'flex'; }
+function askExit() { if (NIGHT.closing && withMe().length === FR().length && PLAY.jacket === 'on') { endNight(exitKind()); return; } $('exitNote').textContent = exitNote(); NIGHT.modal = 'confirm'; $('confirm').style.display = 'flex'; }
 function usePhone() {
   const P = CONFIG.phone;
   if (NIGHT.phoneUses >= P.uses) { say('Telefon je mrtav. Pogledaj sat iznad šanka.'); return; }
@@ -2453,7 +2475,7 @@ function endNight(kind) {
   $('endStats').innerHTML =
     '<div>Vreme</div><div>' + timeStr(tm) + '</div>' +
     '<div>Misija</div><div>' + CONFIG.goals[PLAY.night].name + ', ' + goalText() + (goalDone() ? ' ✔' : '') + '</div>' +
-    '<div>Ekipa</div><div>' + (withMe().map(f => f.name).join(', ') || 'niko') + ' (' + withMe().length + '/3)</div>' + (NIGHT.films ? '<div>Rupe u filmu</div><div>' + NIGHT.films + '</div>' : '') +
+    '<div>Ekipa</div><div>' + (withMe().map(f => f.name).join(', ') || 'niko') + ' (' + withMe().length + '/' + FR().length + ')</div>' + (NIGHT.films ? '<div>Rupe u filmu</div><div>' + NIGHT.films + '</div>' : '') +
     (NIGHT.closing ? '<div>Patike</div><div>' + ['obe na nogama', 'samo desna', 'nijedna', 'nijedna'][PANK.shoes] + '</div>' : '') +
     (OF.n ? '<div>Častili te</div><div>' + OF.n + ' puta (ušteda ' + OF.saved + ' RSD)</div>' : '') + (DN.best > 7 ? '<div>Najduži niz</div><div>' + DN.best + '</div>' : '') +
     '<div>Harizma</div><div>' + chaTitle() + '</div>' +
@@ -2643,6 +2665,7 @@ function talkMenu(text) {
     if (fl && !T.danced && !T.p.staff && danceArea()) rows.push({ x: 'Hoćeš da zaigramo?', go: askDance });
     if (fl && !T.asked) rows.push({ x: 'Daj broj telefona', go: askNumber });
   }
+  const tm = twoManRow(T); if (tm) rows.push(tm);
   rows.push({ x: T.vibe ? 'Lepo smo popričali. Vidimo se!' : 'Ništa, ništa... (odlazi)', go: byeTalk });
   panel('talk', (fl ? '♥ ' : '') + (T.vibe >= 2 ? (fl ? 'IDE TI ODLIČNO' : 'NAJBOLJI ORTACI') : T.vibe ? (fl ? 'IDE TI' : 'DOBRA ZAJEBANCIJA') : fl ? 'MUVANJE: ŠTA ĆEŠ DA KAŽEŠ?' : 'ZAJEBANCIJA: ŠTA ĆEŠ DA KAŽEŠ?'), text, rows, (TOUCH.on ? 'Dodirni odgovor' : 'Pritisni broj'));
 }
@@ -2926,7 +2949,7 @@ function reset2B() {   // zatvaranje, nesvest, kraj noći
 function exitKind() { return NIGHT.closing ? exitKind3() : 'peske'; }
 function exitNote() {
   if (!NIGHT.closing) { const m = Math.round(CONFIG.time.endMin + 0 - nightMinutes()); return 'Prva jutarnja 27-ica ide tek posle fajronta, za ' + Math.floor(m / 60) + ' h i ' + m % 60 + ' min. Ako sad kreneš, ideš peške do Mirijeva po minusu. To je predaja.'; }
-  const n = NET.live ? 0 : 3 - withMe().length, a = []; if (n) a.push('fali ti ' + n + (n === 1 ? ' drugar' : ' drugara')); if (PLAY.jacket !== 'on') a.push('nemaš jaknu na sebi'); return (a.length ? 'Pazi: ' + a.join(', a ') + '! ' : '') + '27-ica kreće za ' + Math.ceil(busLeft()) + ' s. Ulaziš u bus?';
+  const n = NET.live ? 0 : FR().length - withMe().length, a = []; if (n) a.push('fali ti ' + n + (n === 1 ? ' drugar' : ' drugara')); if (PLAY.jacket !== 'on') a.push('nemaš jaknu na sebi'); return (a.length ? 'Pazi: ' + a.join(', a ') + '! ' : '') + '27-ica kreće za ' + Math.ceil(busLeft()) + ' s. Ulaziš u bus?';
 }
 function key2B(e) {
   if (PLAY.picking) { const n = { Digit1: 'dusa', Digit2: 'muvanje', Digit3: 'haos', Digit4: 'cast', Numpad4: 'cast', Numpad1: 'dusa', Numpad2: 'muvanje', Numpad3: 'haos' }[e.code]; if (n) chooseNight(n); return !!n; }
@@ -2965,7 +2988,7 @@ function spawnFriends() {
   const L = { hs: 'buzz', hair: '#a5804e', out: 'tee', top: '#f4f4f2', badge: ['#2a78c8', '#f07820'], pants: '#3a4660', frames: 'tanke', stubble: '#c08c60', eye: '#4a7088', acc: ['ranac'], shoes: '#f0f0f0', skin: '#f4d0b8' };
   F3.milanBand = RR() < CONFIG.milan.bandChance; const s = F3.milanBand ? [27.5, 18.4, 'kod šanka, neko ga davi pričom o bendu'] : rpick(MILAN_SPOTS); mk('milan', s[0], s[1], L, { where: s[2] }); F3.milanT = rrange(CONFIG.milan.move);
   mk('kuzma', 35.6, 21.2, { hs: 'curly', hair: '#3a2418', out: 'tee', top: '#c8ac86', pants: '#22304e', frames: 'avi', stache: '#3a2418', eye: '#4a2c18', acc: ['flašica'], shoes: '#1a1a1e' }, { where: 'na podijumu u klubu, upoznaje sve redom' });
-  spawnAlex(); F3.kuzT = 4; F3.strayT = rrange(CONFIG.friends.strayFirst); F3.blackT = rrange(CONFIG.blackout.first);
+  spawnAlex(); spawnCrew(); F3.kuzT = 4; F3.strayT = rrange(CONFIG.friends.strayFirst); F3.blackT = rrange(CONFIG.blackout.first);
 }
 /* Kuzma luta po podijumu i upoznaje devojke, Milan menja mesto kad ne gledaš */
 function updateLost(dt, beat) {
@@ -2993,13 +3016,15 @@ function prompt3(p) {
 function join(id, line) {
   if (id === 'pavle') trAdd('pavle'); if (id === 'milan') { trAdd('milan'); if (nightMinutes() < 1530) trAdd('wing'); }
   const f = F3.friends[id]; f.st = 'follow'; f.sit = false; f.tIdx = Math.max(0, F3.trail.length - 1); bubble(f, line, 4); addCha(6); addFun(6); sfx('coin'); updateHud2B();
-  const n = FR().filter(q => q.st !== 'follow' && q.st !== 'stray').length; say(n ? f.name + ' je sa tobom! Fali još ' + n + '.' + ({ kuzma: ' (Krug na podijumu ide brže)', pavle: ' (Razgovori idu lakše)' }[id] || '') : 'CELA EKIPA JE NA OKUPU! Izdržite do prve 27-ice.', 4.5);
+  const n = FR().filter(q => q.st !== 'follow' && q.st !== 'stray').length; say(n ? f.name + ' je sa tobom! Fali još ' + n + '.' + ({ kuzma: ' (Krug na podijumu ide brže)', pavle: ' (Razgovori idu lakše)', zarko: ' (Sad možete two man action)' }[id] || '') : 'CELA EKIPA JE NA OKUPU! Izdržite do prve 27-ice.', 4.5);
 }
 function pan3(p, head, text, rows) { lookAtP(p); PLAY.talk = { p, vibe: 0, rounds: 9 }; panel('talk', head, text, rows, (TOUCH.on ? 'Dodirni odgovor' : 'Pritisni broj')); }
 function talk3(p) {
   if (p.alex) return alexTalk(p);
   const F = CONFIG.friends, m = F3.friends;
+  if (p.friend === 'zarko' && p.st === 'stray' && NIGHT.drunk >= CONFIG.drunk.medium) { bubble(p, rpick(CREW_T.zarkoVoda), 3); return; }
   if (p.friend && p.st === 'follow') return; if (p.friend && p.st === 'stray') { p.st = 'follow'; p.tIdx = Math.max(0, F3.trail.length - 1); bubble(p, rpick(EKIPA.found[p.friend]), 3); sfx('coin'); updateHud2B(); return; }
+  if (p.crew) return crewTalk(p);
   if (p.goth && m.pavle.st !== 'lost') { bubble(p, 'Noć je još mlada. Ja nisam.'); return; } if (p.band && (!F3.milanBand || m.milan.st !== 'lost')) { bubble(p, rpick(EKIPA.band)); return; }
   if (p.friend === 'milan' && p.st === 'wing') { bubble(p, rpick(EKIPA.milanWing)); return; }
   if (p.friend === 'pavle' || p.goth) { gothTalk(p); return; }
@@ -3028,6 +3053,7 @@ function wingMenu() {
   } })), (TOUCH.on ? 'Dodirni odgovor' : 'Pritisni broj'));
 }
 function duel3End(D, win) {   // vraća true ako je duel iz faze 3
+  if (D.p && D.p.crew) { martinEnd(D, win); return true; }
   if (D.mode === 'pogled') { D.p.special = null; if (win) gothNext(); else { F3.gothWait = NIGHT.t + 12; bubble(F3.goth, EKIPA.gothLose, 3.5); addCha(-3); } return true; }
   if (D.mode === 'ples') { D.p.special = null; NIGHT.energy = clampStat(NIGHT.energy - 5); addFun(win ? 6 : 1); if (win) join('kuzma', EKIPA.kuzmaOk); else { F3.kuzWait = NIGHT.t + 10; bubble(D.p, EKIPA.kuzmaNo, 3); } return true; }
   if (D.mode === 'panker') { pankDuelEnd(D.p, win); return true; }
@@ -3044,7 +3070,7 @@ function updateFriends(dt, beat) {
   if (T.length > 600) { T.splice(0, 300); for (const f of FR()) f.tIdx = Math.max(0, (f.tIdx || 0) - 300); }
   FR().filter(f => (f.st === 'follow' || f.st === 'wing') && f.special !== 'battle').forEach((f, i) => {
     if (NIGHT.dancing) {   // ekipa igra pored tebe, a ne iza kamere
-      const a = -V3.yaw - Math.PI / 2 + [1.95, -1.95, 2.4][i], tx = STATE.x + Math.cos(a) * 1.15, tz = STATE.z + Math.sin(a) * 1.15, dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz); f.t += dt;
+      const a = -V3.yaw - Math.PI / 2 + [1.95, -1.95, 2.4, -2.4, 2.85, -2.85][i % 6], tx = STATE.x + Math.cos(a) * 1.15, tz = STATE.z + Math.sin(a) * 1.15, dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz); f.t += dt;
       if (d > 0.15) { const st = Math.min(d, 2.4 * dt), q = { x: f.x + dx / d * st, z: f.z + dz / d * st }; collide(q, 0.2, f.floor, 0.42); f.x = q.x; f.z = q.z; f.floor = floorAt(f.x, f.z); }
       f.frame = d > 0.5 && f.t % 6 < 3 ? (Math.floor(f.t * 6) % 2 ? FRAMES.walkA : FRAMES.walkB) : Math.floor(beat * 2 + i) % 2 ? FRAMES.danceA : FRAMES.danceB; f.bob = Math.abs(Math.sin((beat + i * 0.3) * Math.PI)) * 0.08; return;
     }
@@ -3053,8 +3079,8 @@ function updateFriends(dt, beat) {
     while (left > 0 && f.tIdx <= goal && T[f.tIdx]) { const q = T[f.tIdx], dx = q[0] - f.x, dz = q[1] - f.z, d = Math.hypot(dx, dz); if (d <= left) { f.x = q[0]; f.z = q[1]; left -= d; if (f.tIdx < goal) f.tIdx++; else break; } else { f.x += dx / d * left; f.z += dz / d * left; left = 0; } moved = moved || d > 0.02; }
     f.floor = floorAt(f.x, f.z); const da = NIGHT.dancing; f.frame = moved ? (Math.floor(f.t * 5) % 2 ? FRAMES.walkA : FRAMES.walkB) : da ? (Math.floor(beat * 2 + i) % 2 ? FRAMES.danceA : FRAMES.danceB) : FRAMES.idle; f.bob = moved ? Math.abs(Math.sin(f.t * 7)) * 0.03 : 0;
   });
-  updateLost(dt, beat); gothTick(dt);
-  for (const f of FR()) if (f.st !== 'follow' && f.st !== 'wing' && !(f.friend === 'kuzma' && f.st === 'lost')) { f.t += dt; if (f.sit) { f.frame = FRAMES.sit; f.bob = -0.42; } else f.frame = (f.t % 5) < 1.2 ? FRAMES.sip : FRAMES.hold; }
+  updateLost(dt, beat); gothTick(dt); crewTick(dt);
+  for (const f of FR()) if (f.st !== 'follow' && f.st !== 'wing' && f.special !== 'duel' && !(f.friend === 'kuzma' && f.st === 'lost')) { f.t += dt; if (f.sit) { f.frame = FRAMES.sit; f.bob = -0.42; } else f.frame = (f.t % 5) < 1.2 ? FRAMES.sip : FRAMES.hold; }
   for (const q of [F3.goth, F3.bandGuy]) { q.t += dt; if (q.special !== 'duel') q.frame = q.band ? (Math.floor(q.t * 2) % 3 ? FRAMES.danceB : FRAMES.hold) : FRAMES.idle; }
   if ((F3.npcSay -= dt) <= 0) {   // da ih čuješ kad prođeš blizu
     F3.npcSay = 5 + RR() * 4; if (NIGHT.modal) return; const n = [...FR(), F3.goth, F3.bandGuy].filter(q => Math.hypot(q.x - STATE.x, q.z - STATE.z) < 5); if (!n.length) return; const q = rpick(n), m = F3.friends;
@@ -3115,7 +3141,7 @@ function updateDawn() {
   const l = Math.ceil(busLeft()); if (l !== F3.busSaid) { F3.busSaid = l; updateHud2B(); if (l === 30 || l === 10) say('27-ica kreće za ' + l + ' sekundi!', 3); }
 }
 function exitKind3() {
-  if (PLAY.jacket !== 'on') return 'bezjakne'; if (NET.live) return 'mpbus'; const n = withMe().length; return n === 3 ? (goalDone() ? 'legendarno' : 'dobar') : n ? 'deo' : 'sam';
+  if (PLAY.jacket !== 'on') return 'bezjakne'; if (NET.live) return 'mpbus'; const n = withMe().length; return n === FR().length ? (goalDone() ? 'legendarno' : 'dobar') : n ? 'deo' : 'sam';
 }
 function drawEndArt(kind) {
   const c = $('endArt'), on = ['legendarno', 'dobar', 'deo', 'sam', 'bezjakne', 'propustio', 'mpbus'].includes(kind); c.style.display = on ? 'block' : 'none'; if (!on) return;
@@ -3124,7 +3150,7 @@ function drawEndArt(kind) {
   R(0, 60, 240, 36, '#3a3a48'); R(0, 60, 240, 3, '#6a6a78'); for (let x = 4; x < 240; x += 26) R(x, 84, 14, 2, '#c8c8b0');
   const bx = kind === 'propustio' ? 172 : 104; R(bx, 38, 112, 34, '#c8202a'); R(bx, 60, 112, 4, '#f0e8d8'); for (let i = 0; i < 6; i++) R(bx + 22 + i * 15, 44, 12, 12, '#ffe8a0'); R(bx + 4, 43, 14, 27, '#2a3a50'); R(bx + 4, 36, 66, 8, '#101010'); g.font = 'bold 8px monospace'; g.fillStyle = '#ffb020'; g.textBaseline = 'top'; g.fillText('27 MIRIJEVO', bx + 7, 36.5); R(bx + 18, 69, 10, 8, '#0a0a0a'); R(bx + 84, 69, 10, 8, '#0a0a0a');
   const man = (x, P, q) => { const t = makeCanvas(48, 96), h = t.getContext('2d'); drawPerson(h, 0, P, q || 'idle'); g.imageSmoothingEnabled = false; g.drawImage(t, x - 10, 40, 20, 40); };
-  (NET.live ? [...NET.pl.values()].filter(q => q.id !== NET.me && !q.gone).slice(0, 3).map(q => ({ P: plP(q) })) : withMe()).forEach((f, i) => man(66 - i * 17, f.P, ['idle', 'danceA', 'hold'][i])); man(86, myP(PLAY.jacket === 'on'), kind === 'legendarno' ? 'danceA' : 'idle');
+  (NET.live ? [...NET.pl.values()].filter(q => q.id !== NET.me && !q.gone).slice(0, 3).map(q => ({ P: plP(q) })) : withMe().slice(0, 5)).forEach((f, i) => man(68 - i * 14, f.P, ['idle', 'danceA', 'hold', 'danceB', 'idle'][i])); man(86, myP(PLAY.jacket === 'on'), kind === 'legendarno' ? 'danceA' : 'idle');
 }
 function key3(e) {
   if (NIGHT.modal === 'rest') { if (e.code === 'KeyE' && !e.repeat) stopRest(); return e.code !== 'Escape'; }
@@ -3303,9 +3329,13 @@ const FITS = {
 };
 const HAIRS = { m: [['short', 'Kratka'], ['fade', 'Fejd'], ['curly', 'Kovrdže'], ['mop', 'Šiške'], ['back', 'Zalizana'], ['mlong', 'Duga'], ['mohawk', 'Čirokana'], ['buzz', 'Na kratko'], ['bald', 'Ćelav']], f: [['long', 'Duga'], ['wavy', 'Talasi'], ['pony', 'Rep'], ['bob', 'Bob'], ['bangs', 'Šiške'], ['bun', 'Punđa'], ['undercut', 'Undercut']] };
 const HAIRC = ['#1a1410', '#3a2418', '#6a4420', '#a5804e', '#d8b868', '#c01c30', '#7a2ac0', '#28c040', '#2a80e0', '#e04a90'], SKINS = ['#f6dcc8', '#f1c8a8', '#e8b894', '#d8a47c', '#b07a50', '#7a4e30'], BRADA = ['Bez', 'Brkovi', 'Trodnevna', 'Brada'];
-const ME = { cfg: { ime: '', g: 'm', fit: 0, boja: 0, kosa: 0, kosaB: 1, koza: 1, brada: 0, naocare: 0, dod: 0 }, body: null, on3: 0, pose: 'idle', poseT: 0, flip: 1, low: 0, t: 0 };
+const ME = { cfg: { ime: '', lik: '', g: 'm', fit: 0, boja: 0, kosa: 0, kosaB: 1, koza: 1, brada: 0, naocare: 0, dod: 0 }, body: null, on3: 0, pose: 'idle', poseT: 0, flip: 1, low: 0, t: 0 };
 try { Object.assign(ME.cfg, JSON.parse(localStorage.getItem('kst_lik') || '{}')); } catch (e) { /* prvi put */ }
 function myP(jacket, c = ME.cfg, cup = null, wet = false) {
+  if (c.lik === 'aleksandra') {   // gotov lik po slici: Aleksandra (Alex)
+    const P = Object.assign({}, CREW.alex.P, { arch: 'ti', acc: CREW.alex.P.acc.slice(), cup: cup || '#d9a400', wet, dod: c.dod || 0 });
+    if (jacket) Object.assign(P, { out: 'puffer', top: JACKET_C, print: null, acc: P.acc.filter(a => a !== 'necklace' && a !== 'bag') }); return P;
+  }
   const F = FITS[c.g][c.fit % 6], P = { arch: 'ti', g: c.g, skin: SKINS[c.koza], hair: HAIRC[c.kosaB], hs: HAIRS[c.g][c.kosa % HAIRS[c.g].length][0], out: F.out, top: F.boje[c.boja % 5], in: F.in || '#d8d8d8', print: F.print || null, bot: F.bot, pants: F.pants, plaid: !!F.plaid, legs: F.legs, boots: !!F.boots, shoes: F.boots ? '#141216' : '#f0f0f0', glasses: false, frames: ['', 'tanke', 'avi'][c.naocare], beard: false, lips: '#c04858', darkEyes: c.g === 'f' && F.ime === 'Gotika', acc: F.acc || [], wide: 0, cup: cup || '#d9a400', wet, eye: '#2a1a10', dod: c.dod || 0 };
   if (P.print === P.top) P.print = '#1a1a1e'; if (c.g === 'm') { if (c.brada === 1) P.stache = shade(P.hair, -0.2); if (c.brada === 2) { P.stubble = shade(P.hair, 0.1); P.stache = shade(P.hair, 0.05); } if (c.brada === 3) P.beard = true; }
   if (jacket) Object.assign(P, { out: 'puffer', top: JACKET_C, print: null, acc: P.acc.filter(a => a !== 'necklace' && a !== 'bag') }); return P;
@@ -3318,7 +3348,9 @@ function handLook() { const P = myP(false), L = ['hoodie', 'shirt', 'leather', '
 /* ---------- pravljenje lika ---------- */
 const MK = { rows: [], t: 0, raf: 0 };
 function makerRows() {
-  const c = ME.cfg, H = HAIRS[c.g], R = [
+  const c = ME.cfg, H = HAIRS[c.g], lik = { k: 'lik', n: 'Lik', v: c.lik === 'aleksandra' ? 'Aleksandra' : 'Svoj', go: () => { c.lik = c.lik ? '' : 'aleksandra'; if (c.lik) c.g = 'f'; } };
+  if (c.lik === 'aleksandra') return [lik, dodRow(), javnoRow()];
+  const R = [lik,
     { k: 'g', n: 'Ko si', v: c.g === 'm' ? 'Muško' : 'Žensko', go: () => { c.g = c.g === 'm' ? 'f' : 'm'; c.kosa = 0; c.fit = 0; c.boja = 0; } },
     { k: 'fit', n: 'Stil', v: FITS[c.g][c.fit].ime, len: 6 }, { k: 'boja', n: 'Boja', sw: FITS[c.g][c.fit].boje[c.boja], len: 5 },
     { k: 'kosa', n: 'Frizura', v: H[c.kosa % H.length][1], len: H.length }, { k: 'kosaB', n: 'Boja kose', sw: HAIRC[c.kosaB], len: HAIRC.length }, { k: 'koza', n: 'Koža', sw: SKINS[c.koza], len: SKINS.length }, { k: 'naocare', n: 'Naočare', v: ['Bez', 'Tanke', 'Velike'][c.naocare], len: 3 }];
@@ -3337,10 +3369,10 @@ function saveMe() { try { localStorage.setItem('kst_lik', JSON.stringify(ME.cfg)
 function previewMaker() {
   if ($('maker').style.display !== 'flex') return; const c = $('mkView'), g = c.getContext('2d'), t = performance.now() / 1000, q = ['idle', 'danceA', 'idle', 'danceB'][Math.floor(t * 2.4) % 4]; g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); drawPerson(g, 0, myP(false), q); MK.raf = requestAnimationFrame(previewMaker);
 }
-function openMaker() { $('title').style.display = 'none'; $('nights').style.display = 'none'; PLAY.picking = false; $('maker').style.display = 'flex'; $('mkName').value = ME.cfg.ime; drawMaker(); previewMaker(); }
+function openMaker() { $('title').style.display = 'none'; $('nights').style.display = 'none'; $('crew').style.display = 'none'; PLAY.picking = false; $('maker').style.display = 'flex'; $('mkName').value = ME.cfg.ime; drawMaker(); previewMaker(); }
 function doneMaker() { takeName(doneMaker2); }
-function doneMaker2() { ME.cfg.ime = $('mkName').value.trim().slice(0, 12); saveMe(); rangOld(); $('maker').style.display = 'none'; applyMe(); if (NET.invite) { const c = NET.invite; NET.invite = null; openLobby(); joinRoom(c, 4); } else openNights(); }
-function randomMe() { const c = ME.cfg, R = (n) => Math.floor(RR() * n); c.g = RR() < 0.5 ? 'm' : 'f'; c.fit = R(6); c.boja = R(5); c.kosa = R(HAIRS[c.g].length); c.kosaB = R(10); c.koza = R(6); c.brada = R(4); c.naocare = RR() < 0.6 ? 0 : 1 + R(2); drawMaker(); }
+function doneMaker2() { ME.cfg.ime = $('mkName').value.trim().slice(0, 12); saveMe(); rangOld(); $('maker').style.display = 'none'; applyMe(); if (NET.invite) { const c = NET.invite; NET.invite = null; openLobby(); joinRoom(c, 4); } else openCrew(); }
+function randomMe() { const c = ME.cfg, R = (n) => Math.floor(RR() * n); c.lik = ''; c.g = RR() < 0.5 ? 'm' : 'f'; c.fit = R(6); c.boja = R(5); c.kosa = R(HAIRS[c.g].length); c.kosaB = R(10); c.koza = R(6); c.brada = R(4); c.naocare = RR() < 0.6 ? 0 : 1 + R(2); drawMaker(); }
 function initMaker() {
 $('mkGo').addEventListener('click', (e) => { e.stopPropagation(); doneMaker(); }); $('mkRnd').addEventListener('click', (e) => { e.stopPropagation(); randomMe(); }); $('mkBack').addEventListener('click', (e) => { e.stopPropagation(); openMaker(); });
 $('mkName').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') doneMaker(); }); $('mkName').addEventListener('keyup', (e) => e.stopPropagation());
@@ -3356,7 +3388,7 @@ function zen(s, ja) {   // ja: rečenice koje govori igrač ("sam"), inače samo
     return q.replace(/\p{L}+/gu, (w) => { const l = w.toLowerCase(); let r = ZEN_X[l] || ZEN_A[l] || (ZEN_W.has(l) ? l.slice(0, -1) + 'la' : null); if (!r) return w; return w === w.toUpperCase() && w.length > 1 ? r.toUpperCase() : w[0] !== l[0] ? r[0].toUpperCase() + r.slice(1) : r; });
   });
 }
-const NPC_SAY = /^(Barmen|Blagajnica|Garderoberka|DJ|Izbacivač|Milan|Pavle|Kuzma|Alex|Telefon)/;
+const NPC_SAY = /^(Barmen|Blagajnica|Garderoberka|DJ|Izbacivač|Milan|Pavle|Kuzma|Alex|Martin|Žarko|Aleksandra|Telefon)/;
 /* ---------- odraz i pogled na sebe ---------- */
 const V3 = { yaw: 0, dist: 0, want: 0 };
 function dir3(y) { return [-Math.sin(y), -Math.cos(y)]; }
@@ -3523,7 +3555,7 @@ const OFFER = {
 function offerEvery() { const c = charisma(), k = PLAY.night === 'cast' && !NET.live ? 0.7 : 1; return c >= 80 ? [90 * k, 140 * k] : c >= 60 ? [170 * k, 240 * k] : null; }   // Faca retko, Legenda ponekad, ostali nikad
 function atBar(x, z) { return inRect([25.4, 13, 30, 19.8], x, z); }
 function giveDrink(id) {
-  const m = CONFIG.bar.menu.find(q => q.id === id); OF.n++; OF.saved = (OF.saved || 0) + m.price; sfx('coin'); checkGoal(); if (id !== 'runda') { takeDrink(id); return; }
+  const m = CONFIG.bar.menu.find(q => q.id === id); OF.n++; OF.saved = (OF.saved || 0) + m.price; sfx('coin'); checkGoal(); if (id !== 'runda') { takeDrink(id); HOLD.free = true; return; }
   NIGHT.drinks[id]++; NIGHT.energy = clampStat(NIGHT.energy + m.energy); addFun(m.fun + 2); NIGHT.drunk = clampStat(NIGHT.drunk + m.drunk); fillBladder(id); STATE.reachR = 1.2; updateStatsHud();
 }
 function openOffer(g) {
@@ -3564,7 +3596,7 @@ function holdHud() {
   const h = HOLD, el = $('cupInfo'); if (!h.id) { el.style.display = 'none'; HUD.cup.visible = false; } else { el.style.display = 'block'; el.textContent = PICE[h.id].ime + ' ' + '■'.repeat(h.left) + '□'.repeat(h.max - h.left) + '   [Q] pij · [V] spusti · [X] baci'; HUD.cup.visible = true; HUD.cup.material.map = cupTex(h.id, h.left / h.max); HUD.cup.material.needsUpdate = true; } meCup();
 }
 function meCup() { const c = HOLD.id ? PICE[HOLD.id].cup : '#d9a400'; if (ME.cup !== c) { ME.cup = c; if (ME.body) applyMe(); } }
-function takeDrink(id) { if (HOLD.id) { while (HOLD.id) sip(true); } HOLD.id = id; HOLD.left = HOLD.max = PICE[id].n; HOLD.first = true; STATE.reachR = 1.2; holdHud(); if (!HOLD.told) { HOLD.told = 1; setTimeout(() => { if (HOLD.id && !NIGHT.ended) say('Piće ti je u ruci. [Q] gutljaj, [V] spusti ga, [X] baci.', 5); }, 2600); } }
+function takeDrink(id) { if (HOLD.id) { while (HOLD.id) sip(true); } HOLD.id = id; HOLD.free = false; HOLD.left = HOLD.max = PICE[id].n; HOLD.first = true; STATE.reachR = 1.2; holdHud(); if (!HOLD.told) { HOLD.told = 1; setTimeout(() => { if (HOLD.id && !NIGHT.ended) say('Piće ti je u ruci. [Q] gutljaj, [V] spusti ga, [X] baci.', 5); }, 2600); } }
 function sip(quiet) {
   const h = HOLD, id = h.id; if (!id || (h.cd > 0 && !quiet)) return; const m = CONFIG.bar.menu.find(q => q.id === id), n = h.max;
   if (id === 'voda') heatDown(12); h.left--; h.cd = 0.45; h.sip = 0.55; NIGHT.energy = clampStat(NIGHT.energy + m.energy / n); addFun(m.fun / n); NIGHT.drunk = clampStat(NIGHT.drunk + m.drunk / n); F3.blad = Math.min(100, F3.blad + (CONFIG.bladder[id] || 0) / n);
@@ -3600,7 +3632,7 @@ function scoreParts(kind) {
   const d = DN.pts + DN.okM * 40, o = [];
   const P = (n, v, i) => { v = Math.round(v); if (v) o.push([n, v, i || '']); };
   P('Ples', d > 3000 ? 3000 + (d - 3000) / 3 : d, DN.best > 5 ? 'niz ' + DN.best : ''); P('Krugovi', PLAY.circles * 250, PLAY.circles); P('Ples u paru', SCO.pair * 300, SCO.pair); P('Razgovori', PLAY.talks * 150, PLAY.talks); P('Brojevi telefona', PLAY.numbers * 400, PLAY.numbers); P('Šutke', PLAY.pogo * 250, PLAY.pogo); P('Fer šutka', (SCO.fair || 0) * 80, SCO.fair); P('Mirotvorac', SCO.calm * 200, SCO.calm); P('Častili te', Math.min(OF.n, 6) * 100, OF.n); P('Umakao gaserima', Math.min(PANK.got, 4) * 100, PANK.got);
-  if (NET.live) P('Misije', SCO.miss.size * 300 + (SCO.miss.size && SCO.miss.size === NET.ms.length ? 1000 : 0), SCO.miss.size + '/' + NET.ms.length); else { P('Drugari', withMe().length * 300, withMe().length + '/3'); P('Misija', goalDone() ? 1000 : 0); }
+  if (NET.live) P('Misije', SCO.miss.size * 300 + (SCO.miss.size && SCO.miss.size === NET.ms.length ? 1000 : 0), SCO.miss.size + '/' + NET.ms.length); else { P('Drugari', withMe().length * 300, withMe().length + '/' + FR().length); P('Misija', goalDone() ? 1000 : 0); }
   P('Opomene', PLAY.warnings * -200, PLAY.warnings); P('Rupe u filmu', (NIGHT.films || 0) * -250, NIGHT.films); P('Nisi izdržao', SCO.pee * -400); P('Izgubljene patike', PANK.shoes * -150, PANK.shoes);
   if (kind) { P('Harizma', charisma() * 10, chaTitle()); P('Zabava', NIGHT.fun * 5); P('Uhvatio 27-icu', BUS_OK.includes(kind) ? 1000 : 0); P('Jakna sačuvana', BUS_OK.includes(kind) && PLAY.jacket === 'on' ? 400 : 0); P({ izbacen: 'Izbačen', nesvest: 'Onesvestio se', zaspao: 'Zaspao', pogo: 'Bos na Bulevaru', peske: 'Otišao ranije' }[kind], { izbacen: -700, nesvest: -600, zaspao: -500, pogo: -400, peske: -300 }[kind] || 0); }
   return o;
@@ -3676,7 +3708,7 @@ const MISIJE = [
 ];
 const EKIPNE = [{ id: 'svi', t: 'Igrajte SVI u isto vreme', ok: () => { const o = others(); return o.length > 0 && NIGHT.dancing && o.every(q => q.dance); } }, { id: 'zdravica', t: 'Nazdravi sa svima kod šanka', ok: () => { const o = others(); return o.length > 0 && o.every(q => SCO.toast.has(q.id)); } }];
 function others() { return [...NET.pl.values()].filter(q => q.id !== NET.me && !q.end && !q.gone); }
-function cleanCfg(c) { const N = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)); c = c || {}; return { ime: String(c.ime || '').slice(0, 12), g: c.g === 'f' ? 'f' : 'm', fit: N(c.fit, 5), boja: N(c.boja, 4), kosa: N(c.kosa, 8), kosaB: N(c.kosaB, 9), koza: N(c.koza, 5), brada: N(c.brada, 3), naocare: N(c.naocare, 2), dod: N(c.dod, 5) }; }
+function cleanCfg(c) { const N = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)); c = c || {}; return { ime: String(c.ime || '').slice(0, 12), lik: c.lik === 'aleksandra' ? 'aleksandra' : '', g: c.g === 'f' ? 'f' : 'm', fit: N(c.fit, 5), boja: N(c.boja, 4), kosa: N(c.kosa, 8), kosaB: N(c.kosaB, 9), koza: N(c.koza, 5), brada: N(c.brada, 3), naocare: N(c.naocare, 2), dod: N(c.dod, 5) }; }
 function plName(q) { return q.cfg.ime || 'Igrač ' + q.id; }
 function addPl(id, cfg) { let q = NET.pl.get(id); if (!q) { q = { id, score: 0, end: null, gone: false }; NET.pl.set(id, q); } q.cfg = cleanCfg(cfg); q.gone = false; return q; }
 function inviteUrl() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname + '#soba=' + NET.code : ''; }
@@ -3874,7 +3906,7 @@ const TUT = [
   { i: 'ples', h: 'PLES', t: ['Na podijumu ili bini pritisni [F].', 'Pritisni strelicu kad uđe u svetlu zonu gore. Bez promašaja niz raste: x2, x3, x4.', 'Kad napuniš traku, ekipa pravi krug oko tebe. Ne lupaj sve strelice odjednom, to se kažnjava.'] },
   { i: 'sutka', h: 'ŠUTKA', t: ['Na podijumu priđi nekome i pritisni [G].', 'Izmakni se na stranu koju pokazuje strelica, pa ga gurni sa [SPACE] dok je otvoren. Posle tri dobra izmicanja imaš juriš na [W].', 'Kad padne, digni ga sa [E]. To je pravilo šutke i diže harizmu. Van podijuma dobijaš opomenu.'] },
   { i: 'pice', h: 'PIĆE I TELO', t: ['Piće nosiš u ruci: [Q] gutljaj, [V] spusti, [X] baci.', 'Prati trake gore levo. Kad ti se piški, strelica vodi do WC-a. Kad ti se spava, pomaže „Struja” sa šanka ili radijator u hodniku.', 'Previše pića donosi rupu u filmu i gubiš vreme, pare i drugare.'] },
-  { i: 'drugari', h: 'DRUGARI', t: ['Niko ne ide kući tek tako, svako ima uslov.', 'PAVLE: ispuni tri želje gotičarke. MILAN: nađi mu devojku koja će mu dati broj. KUZMA: postani Legenda i nadigraj ga.', 'Ne znaš gde su? Pitaj ljude. Kod šanka je Alex: kad joj daš ono što žicka, nabaviće ti piće za džabe.'] },
+  { i: 'drugari', h: 'DRUGARI', t: ['Niko ne ide kući tek tako, svako ima uslov.', 'PAVLE: ispuni tri želje gotičarke. MILAN: nađi mu devojku koja će mu dati broj. KUZMA: postani Legenda i nadigraj ga.', 'Ne znaš gde su? Pitaj ljude. Kod šanka je Alex: kad joj daš ono što žicka, nabaviće ti piće za džabe.', 'EKIPA koju biraš na početku te čeka u KST-u. ALEX: donesi joj 2 pića koja si dobio džabe. MARTIN: pobedi ga u šutki. ŽARKO: dođi trezan i raspoložen, pa sa njim probaj two man action.'] },
   { i: 'fajront', h: 'FAJRONT', t: ['U 04:00 dolaze gaseri i jure tvoje patike.', 'Imaš minut i po do 27-ice. Uzmi jaknu i trči na [SHIFT] nazad do ulaza.', 'Ako te stignu, otrgni se: [SPACE] kad je bela crta u zelenom.'] },
   { i: 'ekipa', h: 'SA EKIPOM', t: ['Igraj sa drugarima, do 8 igrača.', 'Klikni „Igraj sa ekipom”, napravi sobu i pošalji im link ili kod.', 'Imate iste misije i zajedničku rang listu na [TAB]. Možete da se častite, nazdravite i igrate u paru.'] },
 ];
@@ -4012,7 +4044,7 @@ function trPoll() { for (const k in TR_SRC) { const v = TR_SRC[k]() || 0, l = TR
 function updateTrof(dt) { if ((TR.t -= dt) > 0 || NIGHT.ended) return; TR.t = 0.4; trPoll(); }
 function trEnd(kind) {   // kraj večeri
   $('trToast').classList.remove('on');
-  trPoll(); const bus = BUS_OK.includes(kind), d = NIGHT.drinks; if (bus) { trAdd('vece'); if (!PANK.shoes) trAdd('patike'); if (!(d.pivo + d.zesta + d.runda)) trAdd('trezan'); if (!NET.live && withMe().length === 3) trAdd('ekipa'); } if (NET.live && (bus || NIGHT.closing) && others().length) trAdd('mp'); if (SCO.done && ocena(SCO.done.s)[1] === 10) trAdd('deset');
+  trPoll(); const bus = BUS_OK.includes(kind), d = NIGHT.drinks; if (bus) { trAdd('vece'); if (!PANK.shoes) trAdd('patike'); if (!(d.pivo + d.zesta + d.runda)) trAdd('trezan'); if (!NET.live && withMe().length >= 3 && withMe().length === FR().length) trAdd('ekipa'); } if (NET.live && (bus || NIGHT.closing) && others().length) trAdd('mp'); if (SCO.done && ocena(SCO.done.s)[1] === 10) trAdd('deset');
   const box = $('trEnd'); box.textContent = ''; for (const t of TR.night) trRow(box, t, true); for (const t of trNext(TR.night.length > 2 ? 0 : 2)) trRow(box, t); $('trEndH').textContent = TR.night.length ? 'NOVI TROFEJI: ' + TR.night.length : 'SLEDEĆI TROFEJI';
 }
 function trNext(n) { return TROF.filter(t => !TR.d[t.id] && !t.t).map((t, i) => [trN(t) / t.n - i * 0.001, t]).sort((a, b) => b[0] - a[0]).slice(0, n).map(q => q[1]); }
@@ -4047,7 +4079,7 @@ const ALEX = {
   ne: ['Dobro, idem kod sledećeg. Lista je duga.', 'Nema veze, žickaću te opet za pet minuta.'], uci: ['Gledaj i uči: „Joj, zaboravila sam novčanik u drugoj jakni...”'],
   mir: ['Jel ima neko upaljač? A cigaru? A kola?', 'Jel piješ to? Samo pitam. Stalno.', 'Častila bih te, ali principijelno ne nosim pare.', 'Ko danas čašćava? Pitam za sebe.'], kraj: 'Dosta za večeras, šankeri me već gledaju. Sutra nastavljamo.',
 };
-function spawnAlex() { F3.alex = mkPerson(archP('student', { arch: 'alex', g: 'f', hs: 'wavy', hair: '#7a3a1e', skin: '#f1c8a8', out: 'hoodie', top: '#e0a020', bot: 'jeans', pants: '#30405c', print: null, glasses: false, frames: null, beard: false, stache: null, stubble: null, acc: ['hoops', 'bag'], shoes: '#f0f0f0', belly: false, plaid: false, lips: '#c04858', wide: 0 }), 29.35, 15.05, { alex: true }); }
+function spawnAlex() { F3.alex = mkPerson(Object.assign({}, CREW.alex.P, { acc: CREW.alex.P.acc.slice() }), 29.35, 15.05, { alex: true }); }   // Alex je Aleksandra, po njenoj slici
 function alexTalk(p) {
   if (NIGHT.closing) { bubble(p, 'Jel ideš taksijem? Mogu samo do pola puta. Ili do kraja.', 3); return; } if (!AX.want) AX.want = rpick(ALEX.want); const W = AX.want, rows = [];
   const dala = () => { AX.good++; AX.n++; AX.want = null; addCha(3); addFun(3); sfx('coin'); STATE.reachR = 1.3; bubble(p, rpick(ALEX.hvala), 3.5); trAdd('alex'); say('Alex ti duguje. Pričaj sa njom kad ti budu slobodne ruke, naučiće te da žickaš.', 5); };
@@ -4061,6 +4093,112 @@ function updateAlex(dt) {
   const p = F3.alex; if (!p) return; if (NET.live) { p.x = p.z = -70; return; } p.t += dt; p.frame = (p.t % 7) < 1.2 ? FRAMES.danceB : FRAMES.idle; p.bob = 0;
   if (AX.t > 0 && (AX.t -= dt) <= 0) { if (NIGHT.modal || HOLD.id || NIGHT.dancing || Math.hypot(p.x - STATE.x, p.z - STATE.z) > 5) AX.t = 1; else { giveDrink('pivo'); bubble(p, 'Eto! Nula dinara. Tako se to radi.', 3.5); say('Alex je izžickala pivo za tebe. Džabe!', 3.5); } }
   if ((AX.cd -= dt) <= 0) { AX.cd = 9 + RR() * 8; if (!NIGHT.modal && !NIGHT.closing && Math.hypot(p.x - STATE.x, p.z - STATE.z) < 5) bubble(p, rpick(ALEX.mir), 3); }
+}
+/* ===================== EKIPA: na početku biraš s kim ideš, svako u KST-u ima svoj uslov ===================== */
+const CREW_IDS = ['alex', 'martin', 'zarko'], CREW_NEED = { alex: 2, zarkoFun: 50, faca: 60 };
+const CREW = {
+  alex: { ime: 'Aleksandra', kratko: 'Alex', koga: 'Aleksandru', opis: 'Voli da se žicka.', uslov: 'Donesi joj 2 pića koja si dobio za džabe.', spot: [29.35, 15.05], where: 'kod šanka, gleda ko časti',
+    P: { arch: 'alex', g: 'f', skin: '#efc6a4', hair: '#b4642c', hs: 'wavy', out: 'leather', top: '#16161a', in: '#eee4cf', print: null, bot: 'jeans', pants: '#1c2840', plaid: false, boots: false, shoes: '#1a1a1e', glasses: false, frames: null, beard: false, belly: false, lips: '#a8464c', acc: ['choker', 'necklace'], wide: 0, cup: '#d9a400', eye: '#3a2a1a' } },
+  martin: { ime: 'Martin', kratko: 'Martin', koga: 'Martina', opis: 'Živi za šutku.', uslov: 'Izazovi ga na šutku na podijumu i pobedi.', spot: [32.2, 26.8], where: 'na podijumu, traži šutku',
+    P: { arch: 'metalac', g: 'm', skin: '#f1c8a8', hair: '#9a7a56', hs: 'buzz', out: 'tee', top: '#151518', in: '#d8d8d8', print: null, logo: 'pantera', bot: 'jeans', pants: '#2a3450', plaid: false, boots: false, shoes: '#1a1a1e', glasses: false, frames: null, beard: false, belly: false, lips: '#c04858', acc: [], wide: 1, cup: '#d9a400', eye: '#4a6a8a', smile: true } },
+  zarko: { ime: 'Žarko', kratko: 'Žarko', koga: 'Žarka', opis: 'Ne pije kad izlazi.', uslov: 'Dođi do njega trezan i raspoložen. Posle: two man action.', spot: [52.6, 6.8], where: 'na kraju hodnika, pred baštom',
+    P: { arch: 'drugar', g: 'm', skin: '#f1c8a8', hair: '#8a5a30', hs: 'mop', out: 'tee', top: '#15151c', in: '#d8d8d8', print: null, bot: 'jeans', pants: '#4a4e58', plaid: false, boots: false, shoes: '#f0f0f0', glasses: false, frames: null, beard: false, belly: false, lips: '#c04858', acc: [], wide: 0, cup: '#d9a400', eye: '#5a7a60', smile: true } },
+};
+const CREW_T = {
+  alexHi: ['Ćao, ljubavi! Jel me časti neko? Ne ti. Neko.', 'Ja ne plaćam piće. Principijelno.', 'Ajde nađi nekog da te časti, pa podeli sa mnom.'],
+  alexJos: ['To! Još jedno i tvoja sam ekipa do jutra.', 'Vidiš da umeš! Još jedno.'], alexOk: ['Dve žice! E sad idemo. Šta čekaš?', 'Pošten si. Vodi me, večeras si moj sponzor.'],
+  martinHi: ['Ajde bre, nek neko krene šutku! Ti? Ti i ja?', 'Ovo je pesma za šutku. Jesi za?', 'Čekam protivnika od pola dvanaest.'],
+  martinOk: ['E TO JE ŠUTKA! Idem gde i ti.', 'Svaka čast, brate. Sad smo ekipa.'], martinNo: ['Ajde, skupi se pa dođi opet.', 'Slabo, slabo! Još jednom, kad dođeš do daha.'],
+  zarkoHi: ['Ajmo, ti si kako treba. Trezan i raspoložen, to je moja ekipa.', 'E tu si! Vidim da se lepo provodiš.'], zarkoPijan: ['Brate, razbio si se. Popij vodu pa se vrati.', 'Pijan si, a ja ne pijem. Prvo voda, pa pričamo.'],
+  zarkoSmor: ['Trezan si, ali smoran. Idi malo igraj, pa dođi raspoložen.', 'Fali ti energije. Podijum, pa nazad kod mene.'], zarkoOk: ['Ajmo! Trezni, a najluđi u klubu.', 'To je to. Sad možemo i two man action.'],
+  zarkoOde: 'Žarko: „Brate, razbio si se. Čekam te pred baštom kad se središ.”', zarkoVoda: ['Prvo voda. Pa pričamo.', 'Još si pijan. Čekam.'],
+  twoYes: ['Hahaha, vi ste ludi. Dobro, sedite sa nama!', 'Ok, ovo je bilo simpatično. Kako se zovete?'], twoYes2: ['Drugarica kaže da može. I ja kažem da može.', 'Vas dvoje ste smešniji od cele ove žurke.'],
+  twoNo: ['Hahaha, ne. Ali svaka čast na timskom radu.', 'Ne, hvala. Ali lepo ste se uvežbali.'],
+};
+Object.assign(EKIPA, {
+  alexLost: ['Ko danas časti? Pitam za sebe.', 'Ja ne pijem skupo. Pijem džabe.', 'Jel neko vidi ko ovde časti?'],
+  martinLost: ['Ajde bre, nek neko krene šutku!', 'ŠUTKA! Jel ima iko?', 'Čuvam leđa celom podijumu.'],
+  zarkoLost: ['Voda i dobra muzika, to je to.', 'Ne pijem, a najbolje se provodim.', 'Nemoj pijan da mi prilaziš, molim te.'],
+});
+Object.assign(EKIPA.follow, { alex: ['Vidiš onog? On izgleda kao da časti.', 'Ja ne plaćam, ali zato dobro igram.'], martin: ['Ajde još jedna šutka!', 'Ko je sledeći?', 'Ovo je moja pesma, idemo!'], zarko: ['Trezni do jutra, brate.', 'Ono dve tamo? Two man action?', 'Samo polako sa pićem.'] });
+Object.assign(EKIPA.stray, { alex: ['Alex je videla nekog ko časti', 'Alex je otišla „samo na minut” do šanka'], martin: ['Martin je čuo šutku i nestao', 'Martin je otišao da nađe protivnika'], zarko: ['Žarko je otišao na vazduh', 'Žarko je otišao po vodu'] });
+Object.assign(EKIPA.found, { alex: ['E tu ste! Niko me nije častio, pa sam se vratila.'], martin: ['Bio sam u šutki. Pobedio sam.'], zarko: ['Tu sam, brate. Bio sam na vazduhu.'] });
+const CR = { pick: [], sel: [] };
+const crewOk = (id) => !(id === 'alex' && ME.cfg.lik === 'aleksandra');
+function loadCrew() { try { const a = JSON.parse(localStorage.getItem('kst_ekipa') || 'null'); if (Array.isArray(a)) return a.filter(id => CREW[id]); } catch (e) { /* prvi put */ } return CREW_IDS.slice(); }
+function spawnCrew() { F3.crewP = {}; for (const id of CREW_IDS) { const C = CREW[id]; F3.crewP[id] = mkPerson(Object.assign({}, C.P, { acc: C.P.acc.slice() }), -70, -70, { friend: id, crew: true, name: C.kratko, koga: C.koga, st: 'nema', where: C.where }); } applyCrew(loadCrew()); }
+function applyCrew(sel) {
+  CR.sel = sel.filter(id => CREW[id] && crewOk(id));
+  for (const id of CREW_IDS) {
+    const p = F3.crewP[id], on = CR.sel.includes(id); if (on) { F3.friends[id] = p; p.x = CREW[id].spot[0]; p.z = CREW[id].spot[1]; p.st = 'lost'; p.todo = null; } else { delete F3.friends[id]; p.x = p.z = -70; p.st = 'nema'; } p.floor = floorAt(p.x, p.z);
+  }
+  const A = F3.alex; if (A) { const away = CR.sel.includes('alex') || ME.cfg.lik === 'aleksandra'; A.x = away ? -70 : 29.35; A.z = away ? -70 : 15.05; A.floor = floorAt(A.x, A.z); }
+  updateHud2B();
+}
+function openCrew() { $('title').style.display = 'none'; $('nights').style.display = 'none'; $('maker').style.display = 'none'; PLAY.picking = false; CR.pick = loadCrew().filter(crewOk); $('crew').style.display = 'flex'; drawCrew(); crewAnim(); }
+function drawCrew() {
+  const box = $('crCards'); box.textContent = '';
+  for (const id of CREW_IDS) {
+    const C = CREW[id], ok = crewOk(id), on = ok && CR.pick.includes(id), el = document.createElement('div'); el.className = 'crCard' + (on ? ' on' : '') + (ok ? '' : ' off');
+    const cv = document.createElement('canvas'); cv.width = 48; cv.height = 96; cv.dataset.id = id; const b = document.createElement('b'), i = document.createElement('i'), u = document.createElement('p'), t = document.createElement('span');
+    b.textContent = C.ime.toUpperCase(); i.textContent = ok ? C.opis : 'To si ti večeras!'; u.textContent = ok ? C.uslov : 'Igraš kao Aleksandra, pa ne može i da te čeka u KST-u.'; t.className = 'crTag'; t.textContent = on ? '✔ IDE SA TOBOM' : ok ? 'KLIKNI DA IDE' : ''; el.append(cv, b, i, u, t);
+    if (ok) el.addEventListener('click', (e) => { e.stopPropagation(); const k = CR.pick.indexOf(id); if (k < 0) CR.pick.push(id); else CR.pick.splice(k, 1); sfx('coin'); drawCrew(); });
+    box.appendChild(el);
+  }
+  $('crGo').textContent = CR.pick.length ? 'IDEMO ▶' : 'IDEM BEZ NJIH ▶';
+}
+function crewAnim() {
+  if ($('crew').style.display !== 'flex') return; const t = performance.now() / 1000;
+  document.querySelectorAll('#crCards canvas').forEach((c, i) => { const g = c.getContext('2d'), on = c.parentNode.classList.contains('on'); g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 48, 96); drawPerson(g, 0, CREW[c.dataset.id].P, on ? ['idle', 'danceA', 'idle', 'danceB'][Math.floor(t * 2.4 + i) % 4] : 'idle'); });
+  requestAnimationFrame(crewAnim);
+}
+function doneCrew() { try { localStorage.setItem('kst_ekipa', JSON.stringify(CR.pick)); } catch (e) { /* nema veze */ } applyCrew(CR.pick); $('crew').style.display = 'none'; openNights(); }
+function initCrew() { $('crGo').addEventListener('click', (e) => { e.stopPropagation(); doneCrew(); }); $('crBack').addEventListener('click', (e) => { e.stopPropagation(); $('crew').style.display = 'none'; openMaker(); }); $('crew').addEventListener('click', (e) => e.stopPropagation()); }
+function crewTalk(p) {
+  const id = p.friend, T = CREW_T;
+  if (id === 'alex') {
+    const n = F3.alexFree || 0, need = CREW_NEED.alex, rows = []; p.todo = 'donesi joj piće za džabe ' + n + '/' + need; updateHud2B();
+    if (HOLD.id && HOLD.free && HOLD.id !== 'voda') rows.push({ x: 'Evo ti piće, mene su častili', go: () => {
+      endTalk(); HOLD.id = null; HOLD.free = false; holdHud(); F3.alexFree = n + 1; trAdd('alex'); addFun(3); addCha(2); sfx('coin'); STATE.reachR = 1.3;
+      if (F3.alexFree >= need) join('alex', rpick(T.alexOk)); else { p.todo = 'donesi joj piće za džabe ' + F3.alexFree + '/' + need; updateHud2B(); bubble(p, rpick(T.alexJos), 3.5); }
+    } });
+    else if (HOLD.id) rows.push({ x: 'Evo ti moje piće', go: () => { endTalk(); if (HOLD.id === 'voda') { bubble(p, 'Voda? Pa nisam biljka.', 3); return; } HOLD.id = null; holdHud(); bubble(p, 'Ovo si platio, vidi se. Ne računa se, ali hvala!', 3.5); } });
+    rows.push({ x: 'Kako da dobijem piće za džabe?', go: () => { endTalk(); bubble(p, 'Budi faca. Faci ljudi sami časte. Ili ih lepo pitaj.', 4.5); say('Kad si bar Faca, ljudi te časte. U razgovoru možeš i da pitaš: „Hoćeš ti mene da častiš?”', 7); } }, { x: 'Idem, vraćam se sa žicom', go: endTalk });
+    return pan3(p, 'ALEKSANDRA VOLI DA SE ŽICKA', '„' + (n ? 'Još ' + (need - n) + ' i idem gde i ti.' : rpick(T.alexHi)) + '”', rows);
+  }
+  if (id === 'martin') {
+    p.todo = 'izazovi ga na šutku'; updateHud2B();
+    return pan3(p, 'MARTIN HOĆE ŠUTKU', '„' + rpick(T.martinHi) + '”', [
+      { x: 'Ajmo šutka, ti i ja!', go: () => { endTalk(); if ((F3.martinWait || 0) > NIGHT.t) { bubble(p, 'Čekaj, da dođeš do daha.', 3); return; } if (!onFloor()) { bubble(p, 'Ne ovde, bre! Na podijum.', 3); return; } bubble(p, 'AJDEEE!', 2); startDuel(p, 'pogo'); PLAY.duel.friendly = true; } },
+      { x: 'Samo da se zagrejem', go: endTalk }]);
+  }
+  const sober = NIGHT.drunk < CONFIG.drunk.low, vibe = NIGHT.fun >= CREW_NEED.zarkoFun; p.todo = 'dođi trezan i raspoložen'; updateHud2B();
+  const rows = sober && vibe ? [{ x: 'Ajmo zajedno!', go: () => { endTalk(); join('zarko', rpick(T.zarkoOk)); } }] : [{ x: sober ? 'Idem malo da igram, pa dolazim' : 'Dobro, idem po vodu', go: endTalk }];
+  rows.push({ x: 'Šta je to two man action?', go: () => { endTalk(); bubble(p, 'Priđemo zajedno dvema drugaricama. Sam ne možeš. Ali moraš bar da budeš faca.', 5); } });
+  return pan3(p, 'ŽARKO NE PIJE KAD IZLAZI', '„' + rpick(sober ? (vibe ? T.zarkoHi : T.zarkoSmor) : T.zarkoPijan) + '”', rows);
+}
+function martinEnd(D, win) {
+  const p = D.p; p.special = null; if (win) { PLAY.pogo++; addCha(CONFIG.charisma.pogoWin); checkGoal(); join('martin', rpick(CREW_T.martinOk)); }
+  else { F3.martinWait = NIGHT.t + 12; NIGHT.energy = clampStat(NIGHT.energy - 5); addFun(-2); bubble(p, rpick(CREW_T.martinNo), 3.5); }
+}
+function crewTick(dt) {   // Žarko ne ostaje sa nekim ko se razbio; Martin se bije na tvom podijumu
+  const z = F3.friends.zarko; if (z && z.st === 'follow' && NIGHT.drunk >= CONFIG.drunk.high && !NIGHT.modal && !NIGHT.closing) { z.st = 'stray'; z.x = CREW.zarko.spot[0]; z.z = CREW.zarko.spot[1]; z.floor = floorAt(z.x, z.z); z.where = CREW.zarko.where; say(CREW_T.zarkoOde, 5); updateHud2B(); }
+  const g = FG.on && FG.p && FG.p.crew ? FG.p : null; if (!g) return; g.t += dt;
+  const walkTo = (tx, tz, sp, stop) => { const dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz); if (d < stop) return true; const st = Math.min(d, sp * dt), q = { x: g.x + dx / d * st, z: g.z + dz / d * st }; collide(q, g.r, g.floor, 0.42); g.x = q.x; g.z = q.z; g.floor = floorAt(g.x, g.z); return false; };
+  g.frame = fightPose(g, walkTo); g.bob = 0;
+}
+/* Žarko i ti: two man action. Dve drugarice se ne muvaju same, a treba da si bar faca */
+function duoOf(p) { return p && p.P && GUESTS.find(g => g !== p && !g.special && !g.staff && g.P && g.P.g === p.P.g && Math.abs(g.floor - p.floor) < 0.42 && Math.hypot(g.x - p.x, g.z - p.z) < 1.8); }
+function twoManRow(T) {
+  const z = F3.friends.zarko; if (T.two || !z || z.st !== 'follow' || T.p.staff || !isFlirt(T.p)) return null; const b = duoOf(T.p); if (!b) return null;
+  return { x: '★ Two man action sa Žarkom' + (charisma() >= CREW_NEED.faca ? '' : ' (treba ti bar Faca)'), go: () => twoMan(b) };
+}
+function twoMan(b) {
+  const T = PLAY.talk, p = T.p, z = F3.friends.zarko, C = CREW_T; T.two = true;
+  if (charisma() < CREW_NEED.faca) { addCha(-1); bubble(z, 'Prvo budi faca, pa ćemo zajedno.', 4); talkMenu('„Vas dvoje? Hahaha. Ne, hvala.”'); return; }
+  const ok = RR() < Math.min(0.9, 0.5 + (charisma() - CREW_NEED.faca) / 80 + T.vibe * 0.1); soc(p).done = true; soc(b).done = true; endTalk();
+  if (ok) { PLAY.talks++; SCO.two = (SCO.two || 0) + 1; addCha(5); addFun(8); sfx('coin'); bubble(p, rpick(C.twoYes), 4); bubble(z, 'TWO MAN ACTION! Rekoh ti.', 3.5); setTimeout(() => { if (!NIGHT.ended) bubble(b, rpick(C.twoYes2), 3.5); }, 1600); say('Two man action je upalio! Žarko i ti ste glavna ekipa ovog ćoška.', 5); checkGoal(); }
+  else { addFun(2); bubble(p, rpick(C.twoNo), 4); bubble(z, 'Sledeće. Nismo mi za svakog.', 3); }
 }
 /* Kuzma: kad ga jednom nadigraš, nudi još rundi za titulu (najviše 3 pobede po večeri) */
 function kuzmaRevans(p) {
@@ -4218,7 +4356,7 @@ function tFull() {   // ceo ekran i vodoravno, gde telefon to dozvoljava
 }
 function standalone() { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; }
 function touchOn() {
-  if (TOUCH.on) return; TOUCH.on = true; document.body.classList.add('touch'); $('clickTxt').textContent = 'DODIRNI ZA POČETAK'; RENDER_H = 240; resize(); tInput(); tButtons('none');
+  if (TOUCH.on) return; TOUCH.on = true; document.body.classList.add('touch'); RENDER_H = 240; resize(); tInput(); tButtons('none');
   const top = (id, f) => $(id).addEventListener('click', (e) => { e.stopPropagation(); f(); }); $('tTop').addEventListener('pointerdown', (e) => e.stopPropagation());
   top('tPause', () => { showPause(true); }); top('tPhone', () => tKey('KeyT', true)); top('tKuda', openGuide); top('tList', () => { NET.tab = !NET.tab; if (NET.tab) drawBoard(); else $('board').style.display = 'none'; }); top('tMsg', () => { if (NIGHT.modal || NIGHT.dancing) return; panel('talk', 'PORUKA EKIPI', '', [...PORUKE.map((t, i) => ({ x: t, go: () => { endTalk(); tKey('Digit' + (i + 1), true); } })), { x: 'Ništa', go: endTalk }], 'Dodirni poruku'); }); top('tPair', () => tKey('KeyP', true)); top('tCam', () => tKey('KeyC', true));
   document.addEventListener('visibilitychange', () => { if (document.hidden && STATE.started && !NIGHT.ended && !NET.live) showPause(true); });
@@ -4492,10 +4630,33 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+/* ---------- početni ekran: KST u pikselima, reflektori, ekipa igra ---------- */
+const TI = { spr: {}, t0: performance.now() };
+function tiSpr(P, q) { const k = P.arch + P.hs + P.top + q; let c = TI.spr[k]; if (!c) { c = TI.spr[k] = makeCanvas(48, 96); drawPerson(c.getContext('2d'), 0, P, q); } return c; }
+function titleFrame() {
+  requestAnimationFrame(titleFrame); if ($('title').style.display === 'none' || document.hidden) return;
+  const c = $('tiBg'), W = 400, H = Math.max(200, Math.min(560, Math.round(W * innerHeight / Math.max(1, innerWidth)))); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'), t = (performance.now() - TI.t0) / 1000, beat = t * 2.08, R = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, fl = H - 34;
+  g.imageSmoothingEnabled = false; R(0, 0, W, H, '#0a0716');
+  for (let y = 0, r = 0; y < fl; y += 7, r++) for (let x = r % 2 ? -7 : 0; x < W; x += 14) R(x + 1, y + 1, 12, 5, (x * 7 + y * 3) % 5 ? '#140e26' : '#1a1230');   // cigle
+  const spk = (x) => { R(x, fl - 92, 40, 92, '#07060c'); R(x + 2, fl - 90, 36, 88, '#121018'); for (const [yy, rr] of [[22, 13], [58, 16]]) { const pu = Math.floor(beat) % 2 ? 1 : 0; R(x + 20 - rr - pu, fl - 92 + yy - rr - pu, (rr + pu) * 2, (rr + pu) * 2, '#1e1c28'); R(x + 20 - rr / 2, fl - 92 + yy - rr / 2, rr, rr, '#0a0a10'); } };
+  spk(6); spk(W - 46);
+  g.globalCompositeOperation = 'lighter';
+  const col = ['255,58,168', '34,224,255', '255,210,26'];
+  for (let i = 0; i < 3; i++) { const sx = W * (0.22 + i * 0.28), a = Math.sin(t * (0.55 + i * 0.19) + i * 2.1) * 0.6, L = H * 1.15, ex = sx + Math.sin(a) * L, ey = Math.cos(a) * L, gr = g.createLinearGradient(sx, 0, ex, ey); gr.addColorStop(0, 'rgba(' + col[i] + ',0.42)'); gr.addColorStop(1, 'rgba(' + col[i] + ',0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(sx - 3, 0); g.lineTo(ex - 34, ey); g.lineTo(ex + 34, ey); g.lineTo(sx + 3, 0); g.fill(); }
+  const bx = W / 2, by = 16;
+  for (let i = 0; i < 34; i++) { const a = i * 2.39 + t * 0.6, x = bx + Math.cos(a) * (30 + (i * 37 % 100) * 1.6), y = by + 14 + ((i * 53 + t * 18) % (fl - 20)); if (x > 0 && x < W) R(x, y, 2, 2, 'rgba(' + col[i % 3] + ',0.85)'); }
+  g.globalCompositeOperation = 'source-over';
+  R(bx, 0, 1, by - 6, '#4a4458'); for (let y = -6; y < 6; y++) for (let x = -6; x < 6; x++) if (x * x + y * y < 36) R(bx + x, by + y, 1, 1, (x + y + Math.floor(t * 6)) % 3 ? '#8a88a0' : '#e8e8ff');   // disko kugla
+  for (let i = 0; i < 26; i++) { const x = (i * 29 + 11) % (W + 20) - 10, h = 44 + (i * 13) % 16, j = Math.abs(Math.sin((beat + i * 0.37) * Math.PI)) * (i % 3 ? 3 : 6), y = fl - h - j + 6; R(x, y + 9, 16, h + 30, '#05030a'); R(x + 3, y, 10, 10, '#05030a'); if (i % 4 === 0 && Math.floor(beat + i) % 2) { R(x - 2, y - 12, 3, 16, '#05030a'); R(x + 15, y - 12, 3, 16, '#05030a'); } }
+  R(0, fl, W, H - fl, '#0e0a18'); for (let x = 0; x < W; x += 20) R(x, fl, 10, 2, '#1c1630');
+  const who = [CREW.martin.P, CREW.alex.P, CREW.zarko.P], ps = ['danceA', 'idle', 'danceB', 'idle'];
+  who.forEach((P, i) => { const q = ps[(Math.floor(beat) + i) % 4], x = W / 2 - 24 + (i - 1) * 62, y = fl - 90 - Math.round(Math.abs(Math.sin((beat + i * 0.5) * Math.PI)) * 3); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x + 10, fl - 2, 28, 4); g.drawImage(tiSpr(P, q), Math.round(x), y); });
+}
 /* ---------- boot ---------- */
 buildTextures(); buildTexturesV2(); buildWorld(); spawnStaff(); spawnHangouts(); spawnGuests(); spawnFriends(); initHands(); initMusic(); drawClock();
 STATE.floor = floorAt(STATE.x, STATE.z); STATE.eye = STATE.floor + EYE;
-resize(); updateHud(); updateStatsHud(); updateHud2B(); showPause(true); initPwa(); initTrof(); initRang(); initNet(); wcGuests(); requestAnimationFrame(loop);
+resize(); updateHud(); updateStatsHud(); updateHud2B(); showPause(true); initPwa(); initTrof(); initRang(); initNet(); wcGuests(); requestAnimationFrame(loop); titleFrame();
 if (location.hash.includes('fps')) $('fps').style.display = 'block';
 
 /* ---------- test hooks (used by automated tests only) ---------- */
